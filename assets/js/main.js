@@ -124,8 +124,8 @@ window.cvspReach = function (el, fn) {
   /* ---------- gallery ---------- */
   var gf = document.querySelector("[data-gallery-filter]");
   if (gf) {
-    /* 갤러리: 처음에는 STEP장만 보이고, 아래로 스크롤해 끝에 닿으면 GMORE장씩 더 나옵니다 (분류를 바꾸면 다시 처음부터). */
-    var STEP = 12, GMORE = 8, gcat = "gallery", shown = STEP;
+    /* 갤러리: 분류마다 처음에는 STEP장만 보이고, "Load more"를 누를 때마다 GMORE장씩 더 나옵니다 (분류를 바꾸면 다시 처음부터). */
+    var STEP = 8, GMORE = 8, gcat = "gallery", shown = STEP;
     var gchips = gf.querySelectorAll(".chip"), gcards = document.querySelectorAll(".board-grid .bcard");
     var gmore = document.querySelector("[data-gallery-more]");
     var gapply = function () {
@@ -146,7 +146,7 @@ window.cvspReach = function (el, fn) {
       });
     });
     var gmoreFn = function () { shown += GMORE; gapply(); };
-    if (gmore) { gmore.addEventListener("click", gmoreFn); window.cvspReach(gmore, gmoreFn); }
+    if (gmore) gmore.addEventListener("click", gmoreFn);
     gapply();
     /* gallery.html#conference 처럼 주소 끝에 분류를 붙이면 그 분류만 보여 줍니다. */
     var h = (location.hash || "").slice(1).toLowerCase();
@@ -699,23 +699,9 @@ window.cvspReach = function (el, fn) {
   vids.forEach(function (v) { io.observe(v); });
 })();
 
-/* 홈 Gallery / LAB Life: 아래 "Load more" 하나를 누르면 각 섹션에 카드가 2줄씩 더 나옵니다. 카드는 화면에 들어올 때 살짝 떠오릅니다. */
+/* 홈 Conferences & Events / LAB Life: 카드 2줄만 보여 주고, 전체는 Gallery 페이지에서 봅니다. 카드는 화면에 들어올 때 살짝 떠오릅니다. */
 (function () {
-  var btn = document.querySelector("[data-feed-more-all]");
-  if (!btn) return;
-  document.querySelectorAll("[data-feed] .bcard:not([hidden])").forEach(function (c) { window.cvspAnimate(c); });
-  var boxes = document.querySelectorAll("[data-feed]");
-  var left = function () { return document.querySelectorAll("[data-feed] .bcard.is-more[hidden]").length; };
-  if (!left()) { btn.hidden = true; return; }
-  var more = function () {
-    boxes.forEach(function (box) {
-      var step = parseInt(box.getAttribute("data-step"), 10) || 4;
-      var rest = box.querySelectorAll(".bcard.is-more[hidden]");
-      for (var i = 0; i < rest.length && i < step; i++) window.cvspShow(rest[i]);
-    });
-    if (!left()) btn.hidden = true;
-  };
-  btn.addEventListener("click", more);
+  document.querySelectorAll("[data-feed] .bcard").forEach(function (c) { window.cvspAnimate(c); });
 })();
 
 /* home hero photo carousel (Notion main page "oopy:slide"): the current photo in the middle,

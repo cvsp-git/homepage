@@ -1,13 +1,14 @@
 {% comment %}
-  홈 화면 카드 묶음. kind: news / gallery / life, cols: 한 줄 카드 수. 처음에는 2줄만 보이고 아래 "Load more" 하나를 누를 때마다 섹션마다 2줄씩 더 나옵니다.
+  홈 화면 카드 묶음. kind: news / gallery / life, cols: 한 줄 카드 수. 처음 2줄만 보이고, 제목 옆 "View all →"을 누르면 Gallery 페이지의 해당 분류로 이동합니다.
 {% endcomment %}
 {% assign items = site.board | where: "kind", include.kind | sort: "order" %}
 {% assign first = include.cols | times: 2 %}
 <div class="feed-block feed-{{ include.kind }}" style="--cols: {{ include.cols }}" data-feed data-step="{{ first }}">
   <header class="feed-head">
     <h2>{{ include.title }}</h2>
+    {% if include.all %}<a class="news-all" href="{{ include.all | relative_url }}">{{ include.alltext | default: "View all →" }}</a>{% endif %}
   </header>
   <div class="feed-cards">
-    {% for b in items %}{% if forloop.index > first %}{% include board-card.html b=b more=true %}{% else %}{% include board-card.html b=b %}{% endif %}{% endfor %}
+    {% for b in items limit: first %}{% include board-card.html b=b %}{% endfor %}
   </div>
 </div>
