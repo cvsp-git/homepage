@@ -351,7 +351,7 @@ window.cvspReach = function (el, fn) {
         var lo = 1e9; for (var n = 0; n < pts.length; n++) if (pts[n].kind === 2 && pts[n].g === gi && pts[n].ty < lo) lo = pts[n].ty;
         G.foot = lo < 1e8 ? lo * G.s : 0;
       });
-      var labelH = W < 760 ? 13 : 15, footMin = 0;
+      var labelH = !groups.some(function (G) { return G && G.label; }) ? 0 : (W < 760 ? 13 : 15), footMin = 0;
       groups.forEach(function (G) { if (G && G.foot > footMin) footMin = G.foot; });
       // feet just above the names, the names just above the photos
       cy = photoTop - 6 - labelH - 3 + Math.min.apply(null, groups.filter(Boolean).map(function (G) { return G.foot; })) * scale;
@@ -668,7 +668,8 @@ window.cvspReach = function (el, fn) {
   };
 
   if (useMascot) startMascot();
-  if (useMascot && overlay) groups.forEach(function (G) {
+  var SHOW_NAMES = false;   // true: small names under the characters
+  if (useMascot && overlay && SHOW_NAMES) groups.forEach(function (G) {
     if (!G) return;
     G.label = document.createElement("span"); G.label.className = "hero-name"; G.label.textContent = G.name;
     G.label.setAttribute("aria-hidden", "true"); canvas.parentNode.appendChild(G.label);
