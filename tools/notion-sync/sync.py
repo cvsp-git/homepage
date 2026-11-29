@@ -430,9 +430,10 @@ def sync_publications():
             log("  publications/%s: only %d entries parsed, keeping the old list" % (name, len(recs))); continue
         figdir = os.path.join(ROOT, "images/publications", name)
         have = set(os.listdir(figdir)) if os.path.isdir(figdir) else set()
+        used = set()                                    # one figure, one paper: the newest of same-titled papers keeps it
         for r in recs:
             f = figs.get(norm(r["title"]))
-            if f and f in have: r["figure"] = f
+            if f and f in have and f not in used: r["figure"] = f; used.add(f)
         write_json(os.path.join(ROOT, "_data/publications_%s.json" % name), recs)
         log("publications/%s: %d" % (name, len(recs)))
 

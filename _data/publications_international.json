@@ -12,7 +12,8 @@
    "Sang-Ho Park",
    "Kyeongbo Kong",
    "Kwang-Ryul Baek"
-  ]
+  ],
+  "figure": "J33.jpg"
  },
  {
   "id": "J32",
@@ -29,7 +30,8 @@
   "tags": [
    "Robotics",
    "Visual Place Recognition"
-  ]
+  ],
+  "figure": "J32.jpg"
  },
  {
   "id": "J31",
@@ -64,7 +66,8 @@
   "tags": [
    "Reliable",
    "Large Language Model"
-  ]
+  ],
+  "figure": "J30.jpg"
  },
  {
   "id": "J29",
@@ -100,7 +103,8 @@
   "tags": [
    "Multi-Modality",
    "Speech Emotion Recognition"
-  ]
+  ],
+  "figure": "J28.jpg"
  },
  {
   "id": "J27",
@@ -121,7 +125,8 @@
    "Robotics",
    "Vision-Language Model"
   ],
-  "note": "ICRA 2027 Presentation"
+  "note": "ICRA 2027 Presentation",
+  "figure": "J27.jpg"
  },
  {
   "id": "J26",
@@ -352,7 +357,8 @@
   "tags": [
    "Agentic",
    "Audio-Visual Event Localization"
-  ]
+  ],
+  "figure": "C48.jpg"
  },
  {
   "id": "C47",
@@ -369,7 +375,8 @@
   "tags": [
    "Efficient",
    "Vision-Language Model"
-  ]
+  ],
+  "figure": "C47.jpg"
  },
  {
   "id": "C46",
@@ -386,7 +393,8 @@
   "tags": [
    "Robotics",
    "Open-Vocabulary Object Detection"
-  ]
+  ],
+  "figure": "C46.jpg"
  },
  {
   "id": "C45",
@@ -417,7 +425,8 @@
   "tags": [
    "Efficient",
    "Large Language Model"
-  ]
+  ],
+  "figure": "C44.jpg"
  },
  {
   "id": "C43",
@@ -435,8 +444,7 @@
    "Efficient",
    "Vision-Language Model"
   ],
-  "paper": "https://openreview.net/pdf?id=d9H5uBnHeL",
-  "figure": "C43.jpg"
+  "paper": "https://openreview.net/pdf?id=d9H5uBnHeL"
  },
  {
   "id": "C42",
@@ -461,7 +469,8 @@
   "tags": [
    "Efficient",
    "Diffusion Transformers"
-  ]
+  ],
+  "figure": "C42.jpg"
  },
  {
   "id": "C41",
@@ -532,7 +541,8 @@
   "tags": [
    "World Modeling",
    "Gaussian Splatting"
-  ]
+  ],
+  "figure": "C38.jpg"
  },
  {
   "id": "C37",
@@ -611,7 +621,8 @@
   "tags": [
    "Visual Inspection AI",
    "Anomaly Detection"
-  ]
+  ],
+  "figure": "J23.jpg"
  },
  {
   "id": "J22",
@@ -646,7 +657,8 @@
   "tags": [
    "Multi-Modality",
    "Vision-Language Model"
-  ]
+  ],
+  "figure": "J21.jpg"
  },
  {
   "id": "C35",
@@ -680,8 +692,7 @@
   "tags": [
    "Efficient",
    "Vision-Language Model"
-  ],
-  "figure": "C34.jpg"
+  ]
  },
  {
   "id": "C33",
@@ -714,7 +725,8 @@
   "tags": [
    "Robotics",
    "Image Restoration"
-  ]
+  ],
+  "figure": "C32.jpg"
  },
  {
   "id": "C31",
@@ -753,7 +765,8 @@
   ],
   "tags": [
    "Core AI & Applications"
-  ]
+  ],
+  "figure": "J20.jpg"
  },
  {
   "id": "J19",
@@ -775,7 +788,8 @@
    "Core AI & Applications",
    "Human Pose Estimation"
   ],
-  "note": "Haedong Best Paper Awards"
+  "note": "Haedong Best Paper Awards",
+  "figure": "J19.jpg"
  },
  {
   "id": "J18",
@@ -835,7 +849,8 @@
    "Core AI & Applications",
    "Image Clustering"
   ],
-  "paper": "https://www.sciencedirect.com/science/article/abs/pii/S0923596524000298"
+  "paper": "https://www.sciencedirect.com/science/article/abs/pii/S0923596524000298",
+  "figure": "J16.jpg"
  },
  {
   "id": "C30",
@@ -895,7 +910,8 @@
    "Computer Vision",
    "Generative AI"
   ],
-  "note": "Top-tier AI Conference Workshop"
+  "note": "Top-tier AI Conference Workshop",
+  "figure": "C28.jpg"
  },
  {
   "id": "C27",
@@ -929,7 +945,8 @@
    "Computer Vision",
    "Generative AI"
   ],
-  "note": "Oral"
+  "note": "Oral",
+  "figure": "C26.jpg"
  },
  {
   "id": "C25",
@@ -945,7 +962,8 @@
   "tags": [
    "Computer Vision",
    "Generative AI"
-  ]
+  ],
+  "figure": "C25.jpg"
  },
  {
   "id": "C24",
@@ -1008,7 +1026,8 @@
    "Human Pose Estimation"
   ],
   "note": "IF: 8.182, JCR 2.5%",
-  "paper": "https://ieeexplore.ieee.org/document/9858008"
+  "paper": "https://ieeexplore.ieee.org/document/9858008",
+  "figure": "J15.jpg"
  },
  {
   "id": "J14",
@@ -1026,7 +1045,8 @@
    "Image Deblurring"
   ],
   "note": "IF: 8.4, JCR 5.5%",
-  "paper": "https://ieeexplore.ieee.org/document/10036087"
+  "paper": "https://ieeexplore.ieee.org/document/10036087",
+  "figure": "J14.jpg"
  },
  {
   "id": "J13",
@@ -1045,7 +1065,8 @@
    "Brain Wave"
   ],
   "note": "IF: 7.7, JCR 5.7%",
-  "paper": "https://ieeexplore.ieee.org/document/10026478"
+  "paper": "https://ieeexplore.ieee.org/document/10026478",
+  "figure": "J13.jpg"
  },
  {
   "id": "C22",
@@ -1060,7 +1081,8 @@
   "tags": [
    "Computer Vision",
    "Generative AI"
-  ]
+  ],
+  "figure": "C22.jpg"
  },
  {
   "id": "C21",
@@ -1156,7 +1178,8 @@
   "tags": [
    "Image Processing",
    "Image Outpainting"
-  ]
+  ],
+  "figure": "C17.jpg"
  },
  {
   "id": "C16",
@@ -1195,7 +1218,8 @@
    "Core AI & Applications"
   ],
   "note": "Best Paper Award",
-  "paper": "https://ieeexplore.ieee.org/document/10049853"
+  "paper": "https://ieeexplore.ieee.org/document/10049853",
+  "figure": "C15.jpg"
  },
  {
   "id": "C14",
@@ -1249,7 +1273,8 @@
    "Hand Gesture Recognition"
   ],
   "note": "IF: 5.859",
-  "paper": "https://ieeexplore.ieee.org/document/9749235"
+  "paper": "https://ieeexplore.ieee.org/document/9749235",
+  "figure": "J12.jpg"
  },
  {
   "id": "J11",
@@ -1266,7 +1291,8 @@
    "Visual Inspection AI",
    "Image Demoireing"
   ],
-  "paper": "https://ieeexplore.ieee.org/document/9808134"
+  "paper": "https://ieeexplore.ieee.org/document/9808134",
+  "figure": "J11.jpg"
  },
  {
   "id": "J10",
@@ -1287,7 +1313,8 @@
    "Noisy Label"
   ],
   "note": "IF: 5.779",
-  "paper": "https://reader.elsevier.com/reader/sd/pii/S0925231222001862?token=DD02A6A50594594D11AEB438E05E37E79672EC634AFB2A4B8CD597FF5B993928994829D6E4A358B99D1BF239DD7C5FC3&originRegion=us-east-1&originCreation=20220709052511"
+  "paper": "https://reader.elsevier.com/reader/sd/pii/S0925231222001862?token=DD02A6A50594594D11AEB438E05E37E79672EC634AFB2A4B8CD597FF5B993928994829D6E4A358B99D1BF239DD7C5FC3&originRegion=us-east-1&originCreation=20220709052511",
+  "figure": "J10.jpg"
  },
  {
   "id": "C12",
@@ -1308,8 +1335,7 @@
   "tags": [
    "Computer Vision",
    "Multi-view Stereo"
-  ],
-  "figure": "C12.jpg"
+  ]
  },
  {
   "id": "C11",
@@ -1443,8 +1469,7 @@
    "GAN Training"
   ],
   "note": "Spotlight",
-  "paper": "https://arxiv.org/pdf/2107.08792.pdf",
-  "figure": "C6.jpg"
+  "paper": "https://arxiv.org/pdf/2107.08792.pdf"
  },
  {
   "id": "C5",
@@ -1465,8 +1490,7 @@
    "Noisy Label"
   ],
   "note": "Spotlight",
-  "paper": "https://arxiv.org/pdf/2107.07041.pdf",
-  "figure": "C5.jpg"
+  "paper": "https://arxiv.org/pdf/2107.07041.pdf"
  },
  {
   "id": "C4",
@@ -1504,7 +1528,8 @@
    "Core AI & Applications",
    "Noisy Label"
   ],
-  "paper": "https://sid.onlinelibrary.wiley.com/doi/full/10.1002/jsid.959"
+  "paper": "https://sid.onlinelibrary.wiley.com/doi/full/10.1002/jsid.959",
+  "figure": "J8.jpg"
  },
  {
   "id": "J7",
@@ -1542,7 +1567,8 @@
    "Core AI & Applications",
    "Brain Wave"
   ],
-  "paper": "https://ieeexplore.ieee.org/stamp/stamp.jsp?tp=&arnumber=8960298"
+  "paper": "https://ieeexplore.ieee.org/stamp/stamp.jsp?tp=&arnumber=8960298",
+  "figure": "J6.jpg"
  },
  {
   "id": "J5",
@@ -1561,7 +1587,8 @@
    "Motion Estimation"
   ],
   "note": "IF: 4.133",
-  "paper": "https://ieeexplore.ieee.org/abstract/document/8542739"
+  "paper": "https://ieeexplore.ieee.org/abstract/document/8542739",
+  "figure": "J5.jpg"
  },
  {
   "id": "J4",
@@ -1581,7 +1608,8 @@
    "Image Processing",
    "Real-time Image Enhancement"
   ],
-  "paper": "https://sid.onlinelibrary.wiley.com/doi/full/10.1002/jsid.791?utm_campaign=Feed%3A+JournalOfTheSocietyForInformationDisplay+%28Journal+of+the+Society+for+Information+Display%29&af=R&utm_medium=feed&utm_source=feedburner"
+  "paper": "https://sid.onlinelibrary.wiley.com/doi/full/10.1002/jsid.791?utm_campaign=Feed%3A+JournalOfTheSocietyForInformationDisplay+%28Journal+of+the+Society+for+Information+Display%29&af=R&utm_medium=feed&utm_source=feedburner",
+  "figure": "J4.jpg"
  },
  {
   "id": "J3",
@@ -1601,7 +1629,8 @@
    "Core AI & Applications",
    "Noisy Label"
   ],
-  "paper": "https://ieeexplore.ieee.org/stamp/stamp.jsp?tp=&arnumber=8721656"
+  "paper": "https://ieeexplore.ieee.org/stamp/stamp.jsp?tp=&arnumber=8721656",
+  "figure": "J3.jpg"
  },
  {
   "id": "J2",
@@ -1621,7 +1650,8 @@
    "Core AI & Applications",
    "SAR/IR"
   ],
-  "paper": "https://ieeexplore.ieee.org/stamp/stamp.jsp?tp=&arnumber=8570746"
+  "paper": "https://ieeexplore.ieee.org/stamp/stamp.jsp?tp=&arnumber=8570746",
+  "figure": "J2.jpg"
  },
  {
   "id": "J1",
@@ -1641,7 +1671,8 @@
    "Image Processing",
    "High Dynamic Range (HDR)"
   ],
-  "paper": "https://sid.onlinelibrary.wiley.com/doi/full/10.1002/jsid.612"
+  "paper": "https://sid.onlinelibrary.wiley.com/doi/full/10.1002/jsid.612",
+  "figure": "J1.jpg"
  },
  {
   "id": "C3",
@@ -1658,7 +1689,8 @@
    "Image Processing",
    "High Dynamic Range (HDR)"
   ],
-  "paper": "https://ieeexplore.ieee.org/document/8326255"
+  "paper": "https://ieeexplore.ieee.org/document/8326255",
+  "figure": "C3.jpg"
  },
  {
   "id": "C2",
