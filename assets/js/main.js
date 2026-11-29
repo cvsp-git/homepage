@@ -896,7 +896,15 @@ window.cvspReach = function (el, fn) {
     if (e.target !== box) return;
     chars.forEach(function (c) { if (c.state === "out") toggle(c); });
   });
-  layout(); chars.forEach(function (c) { spots(c); c.pts.forEach(function (p) { p.dl = .6 + Math.random() * .6; }); });
+  // on load each character gathers from a loose cloud of its own gaussians around where it stands (like the old 3D characters)
+  var cloud = function (c) {
+    var cx = c.x + c.w / 2, cy = c.y + c.h * .55, rx = Math.max(c.w * 1.1, c.h * .9), ry = Math.max(c.h * .8, H * .35);
+    c.pts.forEach(function (p) {
+      var a = Math.random() * 6.283, r = Math.sqrt(Math.random());
+      p.sx = cx + Math.cos(a) * r * rx; p.sy = Math.max(2, Math.min(H - 2, cy + Math.sin(a) * r * ry)); p.dl = Math.random() * .6;
+    });
+  };
+  layout(); chars.forEach(cloud);
   window.addEventListener("resize", layout);
   if (!gl) { chars.forEach(function (c) { c.el.style.opacity = 1; c.el.classList.add("float"); }); return; }   // no WebGL: just the images
   // one quad per gaussian: corner in sigma units, two axis vectors in pixels
