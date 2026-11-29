@@ -1,13 +1,24 @@
-/* Infinite scroll + reveal animation, shared by the home feed, Publications and Gallery.
+/* Infinite scroll (Publications, Gallery) + reveal animation (those and the home feed).
    cvspReach(el, fn): call fn() every time `el` (the "Load more" button) comes near the bottom of the screen;
    the button stays as a fallback and is hidden by fn when nothing is left.
-   cvspShow(el, i): un-hide `el` with a very light fade-up (i = position in the batch, for a small stagger). */
-window.cvspShow = function (el, i) {
-  el.hidden = false;
-  el.classList.remove("fx-in"); void el.offsetWidth;
-  el.style.animationDelay = Math.min(i || 0, 8) * 45 + "ms";
-  el.classList.add("fx-in");
-};
+   cvspAnimate(el): `el` fades up (very lightly) at the moment it enters the viewport; cvspShow(el) un-hides it first. */
+window.cvspAnimate = (function () {
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduce || !("IntersectionObserver" in window)) return function () {};
+  var io = new IntersectionObserver(function (es) {
+    var k = 0;
+    es.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      var el = e.target; io.unobserve(el);
+      el.style.animationDelay = Math.min(k++, 8) * 45 + "ms";   // items entering together: a small stagger
+      el.classList.remove("fx-wait"); el.classList.add("fx-in");
+    });
+  }, { threshold: 0.08 });
+  return function (el) {                     // stays invisible until it scrolls into the viewport, then fades up
+    el.classList.remove("fx-in"); el.classList.add("fx-wait"); io.observe(el);
+  };
+})();
+window.cvspShow = function (el) { el.hidden = false; window.cvspAnimate(el); };
 window.cvspReach = function (el, fn) {
   if (!el || !("IntersectionObserver" in window)) return;
   var busy = false;
@@ -48,10 +59,10 @@ window.cvspReach = function (el, fn) {
     var empty = pubs.querySelector(".pub-empty");
 
     /* 처음에는 FIRST편만 보이고, 아래로 스크롤해 끝에 닿으면 MORE편씩 더 나옵니다 (검색·분류를 바꾸면 다시 처음부터). */
-    var FIRST = 10, MORE = 8, limit = FIRST, fresh = 0;
+    var FIRST = 10, MORE = 8, limit = FIRST;
     var pmore = pubs.querySelector("[data-pub-more]");
     var apply = function () {
-      var shown = 0; fresh = 0;
+      var shown = 0;
       pubs.querySelectorAll("[data-scope-panel]").forEach(function (panel) {
         var active = panel.getAttribute("data-scope-panel") === state.scope;
         panel.hidden = !active;
@@ -62,7 +73,7 @@ window.cvspReach = function (el, fn) {
             var ok = (state.type === "all" || li.dataset.type === state.type) &&
                      (!state.q || li.dataset.search.indexOf(state.q) !== -1);
             var on = ok && shown + visible < limit;
-            if (on && !li._on) window.cvspShow(li, fresh++); else li.hidden = !on;
+            if (on && !li._on) window.cvspShow(li); else li.hidden = !on;
             li._on = on;
             if (ok) visible++;
             if (on) loaded++;
@@ -113,16 +124,16 @@ window.cvspReach = function (el, fn) {
   /* ---------- gallery ---------- */
   var gf = document.querySelector("[data-gallery-filter]");
   if (gf) {
-    /* 갤러리: 처음에는 STEP장만 보이고, 아래로 스크롤해 끝에 닿으면 STEP장씩 더 나옵니다 (분류를 바꾸면 다시 처음부터). */
-    var STEP = 12, gcat = "gallery", shown = STEP;
+    /* 갤러리: 처음에는 STEP장만 보이고, 아래로 스크롤해 끝에 닿으면 GMORE장씩 더 나옵니다 (분류를 바꾸면 다시 처음부터). */
+    var STEP = 12, GMORE = 8, gcat = "gallery", shown = STEP;
     var gchips = gf.querySelectorAll(".chip"), gcards = document.querySelectorAll(".board-grid .bcard");
     var gmore = document.querySelector("[data-gallery-more]");
     var gapply = function () {
-      var k = 0, fresh = 0;
+      var k = 0;
       gcards.forEach(function (t) {
         var match = gcat === "all" || t.classList.contains("bcard-" + gcat);
         var on = match && k++ < shown;
-        if (on && !t._on) window.cvspShow(t, fresh++); else t.hidden = !on;
+        if (on && !t._on) window.cvspShow(t); else t.hidden = !on;
         t._on = on;
       });
       if (gmore) gmore.hidden = k <= shown;
@@ -134,7 +145,7 @@ window.cvspReach = function (el, fn) {
         gapply();
       });
     });
-    var gmoreFn = function () { shown += STEP; gapply(); };
+    var gmoreFn = function () { shown += GMORE; gapply(); };
     if (gmore) { gmore.addEventListener("click", gmoreFn); window.cvspReach(gmore, gmoreFn); }
     gapply();
     /* gallery.html#conference 처럼 주소 끝에 분류를 붙이면 그 분류만 보여 줍니다. */
@@ -687,10 +698,11 @@ window.cvspReach = function (el, fn) {
   vids.forEach(function (v) { io.observe(v); });
 })();
 
-/* 홈 Gallery / LAB Life: 아래로 스크롤해 끝에 닿으면 각 섹션에 카드가 2줄씩 더 나옵니다 ("Load more" 버튼은 예비용). */
+/* 홈 Gallery / LAB Life: 아래 "Load more" 하나를 누르면 각 섹션에 카드가 2줄씩 더 나옵니다. 카드는 화면에 들어올 때 살짝 떠오릅니다. */
 (function () {
   var btn = document.querySelector("[data-feed-more-all]");
   if (!btn) return;
+  document.querySelectorAll("[data-feed] .bcard:not([hidden])").forEach(function (c) { window.cvspAnimate(c); });
   var boxes = document.querySelectorAll("[data-feed]");
   var left = function () { return document.querySelectorAll("[data-feed] .bcard.is-more[hidden]").length; };
   if (!left()) { btn.hidden = true; return; }
@@ -698,12 +710,11 @@ window.cvspReach = function (el, fn) {
     boxes.forEach(function (box) {
       var step = parseInt(box.getAttribute("data-step"), 10) || 4;
       var rest = box.querySelectorAll(".bcard.is-more[hidden]");
-      for (var i = 0; i < rest.length && i < step; i++) window.cvspShow(rest[i], i);
+      for (var i = 0; i < rest.length && i < step; i++) window.cvspShow(rest[i]);
     });
     if (!left()) btn.hidden = true;
   };
   btn.addEventListener("click", more);
-  window.cvspReach(btn, more);
 })();
 
 /* home hero photo carousel (Notion main page "oopy:slide"): the current photo in the middle,
