@@ -10,7 +10,8 @@
 {{ content }}
 </main>
 {% include footer.html %}
-{% if page.slug == 'index' and site.hero_mascot and site.hero_mascot != "" %}<script src="{{ '/assets/js/mascot-data.js' | relative_url }}"></script><script src="{{ '/assets/js/friends-data.js' | relative_url }}"></script>
+{% if page.slug == 'index' and site.data.home.slides and site.data.home.slides.size > 0 %}<script src="{{ '/assets/js/characters-2d-data.js' | relative_url }}"></script>
+{% elsif page.slug == 'index' and site.hero_mascot and site.hero_mascot != "" %}<script src="{{ '/assets/js/mascot-data.js' | relative_url }}"></script>
 {% endif %}<script src="{{ '/assets/js/main.js' | relative_url }}"></script>
 </body>
 </html>

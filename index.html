@@ -7,10 +7,12 @@ description: "Computer Vision & Signal Processing Lab (CVSP) at Pusan National U
 
 {% assign home = site.data.home %}
 <section class="hero{% if site.hero_mascot and site.hero_mascot != "" %} has-mascot{% endif %}{% if home.slides and home.slides.size > 0 %} has-slides{% endif %}" aria-labelledby="hero-title">
-  <canvas class="hero-canvas" id="splat-canvas" aria-hidden="true"{% if site.hero_mascot and site.hero_mascot != "" %} data-mascot="{{ site.hero_mascot | prepend: '/images/logo/' | relative_url }}"{% endif %}></canvas>
+  {% unless home.slides and home.slides.size > 0 %}<canvas class="hero-canvas" id="splat-canvas" aria-hidden="true"{% if site.hero_mascot and site.hero_mascot != "" %} data-mascot="{{ site.hero_mascot | prepend: '/images/logo/' | relative_url }}"{% endif %}></canvas>{% endunless %}
   <div class="hero-grid" aria-hidden="true"></div>
   <div class="wrap hero-inner">
     {% if home.slides and home.slides.size > 0 %}
+    {% comment %} Sanjini & Friends above the photos: the official guidebook images (images/logo/characters/), gathered from 2D gaussians (assets/js/characters-2d-data.js) {% endcomment %}
+    <div class="hero-chars" data-hero-chars data-src="{{ '/images/logo/characters/' | relative_url }}" aria-hidden="true"><canvas></canvas></div>
     <div class="hero-slides" data-hero-slides>
       {% for img in home.slides %}<img src="{{ '/' | append: img | relative_url }}" alt=""{% if forloop.first %} class="is-on"{% else %} loading="lazy"{% endif %}>{% endfor %}
     </div>

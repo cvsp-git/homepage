@@ -839,3 +839,111 @@ window.cvspReach = function (el, fn) {
   window.addEventListener("resize", function () { go(Math.min(page, pages() - 1)); });
   go(0);
 })();
+
+/* Home hero: Sanjini & Friends above the photos.
+   At rest they are the official guidebook images, unchanged (images/logo/characters/).
+   Each character is also fitted with 2D gaussians (assets/js/characters-2d-data.js, tools/train_2d_gaussians.py):
+   on load the gaussians twinkle over the band, fly home, take the character's shape, and the official image fades in.
+   Click a character: it bursts into twinkling gaussians; click it (or the empty band) again: it gathers back. */
+(function () {
+  var box = document.querySelector("[data-hero-chars]"), DATA = window.CVSP_CHARS2D;
+  if (!box || !DATA) return;
+  var cv = box.querySelector("canvas"), gl = null;
+  try { gl = cv.getContext("webgl", { premultipliedAlpha: true, alpha: true, antialias: false }); } catch (e) { gl = null; }
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var base = box.getAttribute("data-src");
+  // Sanjini first, then the friends from tallest to smallest; s = height from the guidebook line-up (p.11), Rocky = 1
+  var ROW = [{ k: "sanjini", s: 1 / 1.294, name: "Sanjini" }, { k: "rocky", s: 1, name: "Rocky" }, { k: "daeny", s: .601 / 1.294, name: "Daeny" },
+             { k: "tory", s: .373 / 1.294, name: "Tory" }, { k: "buddy", s: .287 / 1.294, name: "Buddy" }];
+  var W = 0, H = 0, dpr = 1, chars = [], total = 0;
+  var ease = function (t) { return t < 0 ? 0 : t > 1 ? 1 : 1 - Math.pow(1 - t, 3); };
+  ROW.forEach(function (R) {
+    var D = DATA[R.k]; if (!D) return;
+    var el = document.createElement("img"); el.src = base + R.k + ".png"; el.alt = R.name; el.draggable = false; box.appendChild(el);
+    var pts = [], g = D.g;
+    for (var i = 0; i < D.n; i++) {
+      var o = i * 9;
+      pts.push({ u: g[o], v: g[o + 1], ax: g[o + 2], ay: g[o + 3], th: g[o + 4], r: g[o + 5] / 255, g: g[o + 6] / 255, b: g[o + 7] / 255, op: g[o + 8],
+        sx: 0, sy: 0, dl: 0, jx: Math.random(), jy: Math.random(), ph: Math.random() * 6.28, sp: .6 + Math.random() * 1.4, dr: Math.random() * 6.28,
+        r0: .6 + Math.random() * 1.3, hi: Math.random() < .12 });
+    }
+    var ch = { s: R.s, el: el, pts: pts, ar: D.ar, state: "in", t: reduce ? 9 : 0 };
+    total += pts.length;
+    el.addEventListener("click", function () { toggle(ch); });
+    chars.push(ch);
+  });
+  if (!chars.length) return;
+  var spots = function (c) { c.pts.forEach(function (p) { p.sx = (p.jx * 1.1 - .05) * W; p.sy = p.jy * H; }); };
+  var layout = function () {
+    dpr = Math.min(window.devicePixelRatio || 1, 2); W = box.clientWidth; H = box.clientHeight;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); if (gl) gl.viewport(0, 0, cv.width, cv.height);
+    var hMax = (H - 8) * .96, gap = Math.min(W * .04, 40);
+    var tot = chars.reduce(function (a, c) { return a + c.s * hMax * c.ar; }, 0) + gap * (chars.length - 1), k = Math.min(1, (W * .94) / tot);
+    var x = (W - tot * k) / 2;
+    chars.forEach(function (c) {
+      c.h = c.s * hMax * k; c.w = c.h * c.ar; c.x = x; c.y = H - 6 - c.h; x += c.w + gap * k;
+      c.el.style.left = c.x + "px"; c.el.style.width = c.w + "px"; c.el.style.height = c.h + "px";
+      if (c.state === "out") spots(c);
+    });
+  };
+  var toggle = function (c) {
+    if (c.state === "in" && c.t < 2) return;
+    if (c.state === "out") { c.state = "in"; c.t = 0; c.pts.forEach(function (p) { p.dl = Math.random() * .35; }); }
+    else { c.state = "out"; c.t = 0; c.pts.forEach(function (p) { p.dl = Math.random() * .3; p.jx = Math.random(); p.jy = Math.random(); }); spots(c); c.el.classList.remove("float"); }
+  };
+  // a click on the empty band gathers whoever is scattered there
+  box.addEventListener("click", function (e) {
+    if (e.target !== box) return;
+    chars.forEach(function (c) { if (c.state === "out") toggle(c); });
+  });
+  layout(); chars.forEach(function (c) { spots(c); c.pts.forEach(function (p) { p.dl = .6 + Math.random() * .6; }); });
+  window.addEventListener("resize", layout);
+  if (!gl) { chars.forEach(function (c) { c.el.style.opacity = 1; c.el.classList.add("float"); }); return; }   // no WebGL: just the images
+  // one quad per gaussian: corner in sigma units, two axis vectors in pixels
+  var VS = "attribute vec2 aC;attribute vec2 aP;attribute vec4 aAx;attribute vec4 aCol;attribute float aG;uniform vec2 uR;varying vec2 vUV;varying vec4 vCol;varying float vG;" +
+    "void main(){float ext=3.0*(1.0+2.0*aG);vec2 p=aP+aC.x*ext*aAx.xy+aC.y*ext*aAx.zw;vUV=aC*ext;vCol=aCol;vG=aG;gl_Position=vec4(p.x/uR.x*2.0-1.0,1.0-p.y/uR.y*2.0,0.0,1.0);}";
+  // core gaussian + (while scattered) a soft halo; blended back to front like in training
+  var FS = "precision mediump float;varying vec2 vUV;varying vec4 vCol;varying float vG;" +
+    "void main(){float r2=dot(vUV,vUV);float a=min(0.99,vCol.a*(exp(-0.5*r2)+vG*0.12*exp(-0.5*r2/9.0)));vec3 c=mix(vCol.rgb,vec3(1.0),0.35*vG);gl_FragColor=vec4(c*a,a);}";
+  var sh = function (t, src) { var s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+  var prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog); gl.useProgram(prog);
+  var buf = gl.createBuffer(), STR = 13, arr = new Float32Array(total * 6 * STR), uR = gl.getUniformLocation(prog, "uR");
+  var attrs = [["aC", 2, 0], ["aP", 2, 2], ["aAx", 4, 4], ["aCol", 4, 8], ["aG", 1, 12]].map(function (a) { return [gl.getAttribLocation(prog, a[0]), a[1], a[2]]; });
+  var CORN = [-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1], last = performance.now(), T = 0;
+  var tick = function (now) {
+    var dt = Math.min(.05, (now - last) / 1000), n = 0; last = now; T += dt;
+    chars.forEach(function (c) {
+      c.t += dt; var FLY = 1.5;
+      // gathering: gaussians fly home and take their trained shape, then the official image fades in over them
+      var swap = c.state === "in" ? ease((c.t - FLY - .45) / .5) : 0;
+      c.el.style.opacity = swap;
+      if (swap >= 1) { if (!c.el.classList.contains("float")) c.el.classList.add("float"); return; }
+      var fade = 1 - swap;
+      for (var pi = c.pts.length - 1; pi >= 0; pi--) {   // training stacks gaussian 0 on top, so draw from the last one
+        var p = c.pts[pi], k = ease((c.t - p.dl) / (c.state === "in" ? FLY - .6 : .9));
+        if (c.state === "out") k = 1 - k;
+        var gw = 1 - k, tx = c.x + p.u * c.w, ty = c.y + p.v * c.h;
+        // while scattered each gaussian drifts slowly and twinkles; about one in eight sparkles brighter
+        var bx = p.sx + Math.sin(T * .35 + p.dr * 7) * 10 * gw, by = p.sy + Math.cos(T * .3 + p.ph * 5) * 6 * gw;
+        var x = bx + (tx - bx) * k, y = by + (ty - by) * k, w2 = k * k;
+        var ax = p.ax * c.h * w2 + p.r0 * (1 - w2), ay = p.ay * c.h * w2 + p.r0 * (1 - w2), cs = Math.cos(p.th), sn = Math.sin(p.th);
+        var tw = .5 + .5 * Math.sin(T * p.sp * 2.2 + p.ph), so = p.hi ? .25 + .6 * tw * tw : .12 + .16 * tw;
+        var op = (p.op * w2 + so * (1 - w2)) * fade, glow = gw * (p.hi ? 1 : .35);
+        for (var q = 0; q < 6; q++) {
+          var o = n * STR;
+          arr[o] = CORN[q * 2]; arr[o + 1] = CORN[q * 2 + 1]; arr[o + 2] = x * dpr; arr[o + 3] = y * dpr;
+          arr[o + 4] = cs * ax * dpr; arr[o + 5] = sn * ax * dpr; arr[o + 6] = -sn * ay * dpr; arr[o + 7] = cs * ay * dpr;
+          arr[o + 8] = p.r; arr[o + 9] = p.g; arr[o + 10] = p.b; arr[o + 11] = op; arr[o + 12] = glow; n++;
+        }
+      }
+    });
+    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    if (n) {
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, arr.subarray(0, n * STR), gl.DYNAMIC_DRAW);
+      attrs.forEach(function (a) { gl.enableVertexAttribArray(a[0]); gl.vertexAttribPointer(a[0], a[1], gl.FLOAT, false, STR * 4, a[2] * 4); });
+      gl.uniform2f(uR, cv.width, cv.height); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.drawArrays(gl.TRIANGLES, 0, n);
+    }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+})();
