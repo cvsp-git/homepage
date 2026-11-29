@@ -1,3 +1,24 @@
+/* Infinite scroll + reveal animation, shared by the home feed, Publications and Gallery.
+   cvspReach(el, fn): call fn() every time `el` (the "Load more" button) comes near the bottom of the screen;
+   the button stays as a fallback and is hidden by fn when nothing is left.
+   cvspShow(el, i): un-hide `el` with a very light fade-up (i = position in the batch, for a small stagger). */
+window.cvspShow = function (el, i) {
+  el.hidden = false;
+  el.classList.remove("fx-in"); void el.offsetWidth;
+  el.style.animationDelay = Math.min(i || 0, 8) * 45 + "ms";
+  el.classList.add("fx-in");
+};
+window.cvspReach = function (el, fn) {
+  if (!el || !("IntersectionObserver" in window)) return;
+  var busy = false;
+  var pump = function () {
+    busy = false;
+    if (el.hidden || !el.getClientRects().length) return;
+    if (el.getBoundingClientRect().top < window.innerHeight + 300) { fn(); busy = true; requestAnimationFrame(pump); }
+  };
+  new IntersectionObserver(function (es) { if (es[0].isIntersecting && !busy) pump(); }, { rootMargin: "0px 0px 300px 0px" }).observe(el);
+};
+
 /* CVSP Lab site script: mobile menu, publication filters, gallery filter, hero Gaussian field. */
 (function () {
   "use strict";
@@ -26,58 +47,83 @@
     var search = pubs.querySelector("#pub-search");
     var empty = pubs.querySelector(".pub-empty");
 
+    /* 처음에는 FIRST편만 보이고, 아래로 스크롤해 끝에 닿으면 MORE편씩 더 나옵니다 (검색·분류를 바꾸면 다시 처음부터). */
+    var FIRST = 10, MORE = 8, limit = FIRST, fresh = 0;
+    var pmore = pubs.querySelector("[data-pub-more]");
     var apply = function () {
-      var shown = 0;
+      var shown = 0; fresh = 0;
       pubs.querySelectorAll("[data-scope-panel]").forEach(function (panel) {
         var active = panel.getAttribute("data-scope-panel") === state.scope;
         panel.hidden = !active;
         if (!active) return;
         panel.querySelectorAll(".pub-year").forEach(function (sec) {
-          var visible = 0;
+          var visible = 0, loaded = 0;
           sec.querySelectorAll(".pub").forEach(function (li) {
             var ok = (state.type === "all" || li.dataset.type === state.type) &&
                      (!state.q || li.dataset.search.indexOf(state.q) !== -1);
-            li.hidden = !ok;
+            var on = ok && shown + visible < limit;
+            if (on && !li._on) window.cvspShow(li, fresh++); else li.hidden = !on;
+            li._on = on;
             if (ok) visible++;
+            if (on) loaded++;
           });
-          sec.hidden = visible === 0;
+          sec.hidden = loaded === 0;
           var c = sec.querySelector(".year-label .count");
           if (c) c.textContent = visible;
           shown += visible;
         });
       });
       if (empty) empty.hidden = shown !== 0;
+      if (pmore) pmore.hidden = shown <= limit;
+    };
+    var reset = function () { limit = FIRST; apply(); };
+    var grow = function () { limit += MORE; apply(); };
+    if (pmore) { pmore.addEventListener("click", grow); window.cvspReach(pmore, grow); }
+    /* 연도 버튼(#intl-2021 등): 그 연도까지는 한 번에 불러옵니다. */
+    window.cvspPubEnsure = function (id) {
+      var sec = document.getElementById(id), n = 0, need = 0;
+      if (!sec || !pubs.contains(sec)) return;
+      var panel = sec.closest("[data-scope-panel]");
+      if (panel.hidden) return;
+      panel.querySelectorAll(".pub").forEach(function (li) {
+        var ok = (state.type === "all" || li.dataset.type === state.type) && (!state.q || li.dataset.search.indexOf(state.q) !== -1);
+        if (ok) { n++; if (sec.contains(li)) need = n; }
+      });
+      if (need + 2 > limit) { limit = need + 2; apply(); }
     };
 
     tabs.forEach(function (t) {
       t.addEventListener("click", function () {
         state.scope = t.dataset.scope;
         tabs.forEach(function (x) { x.setAttribute("aria-selected", x === t ? "true" : "false"); });
-        apply();
+        reset();
       });
     });
     chips.forEach(function (c) {
       c.addEventListener("click", function () {
         state.type = c.dataset.type;
         chips.forEach(function (x) { x.classList.toggle("is-on", x === c); });
-        apply();
+        reset();
       });
     });
-    if (search) search.addEventListener("input", function () { state.q = search.value.trim().toLowerCase(); apply(); });
+    if (search) search.addEventListener("input", function () { state.q = search.value.trim().toLowerCase(); reset(); });
+    apply();
   }
 
   /* ---------- gallery ---------- */
   var gf = document.querySelector("[data-gallery-filter]");
   if (gf) {
-    /* 갤러리: 처음에는 STEP장만 보이고 "Load more"를 누를 때마다 STEP장씩 더 나옵니다 (분류를 바꾸면 다시 처음부터). */
+    /* 갤러리: 처음에는 STEP장만 보이고, 아래로 스크롤해 끝에 닿으면 STEP장씩 더 나옵니다 (분류를 바꾸면 다시 처음부터). */
     var STEP = 12, gcat = "gallery", shown = STEP;
     var gchips = gf.querySelectorAll(".chip"), gcards = document.querySelectorAll(".board-grid .bcard");
     var gmore = document.querySelector("[data-gallery-more]");
     var gapply = function () {
-      var k = 0;
+      var k = 0, fresh = 0;
       gcards.forEach(function (t) {
         var match = gcat === "all" || t.classList.contains("bcard-" + gcat);
-        t.hidden = !(match && k++ < shown);
+        var on = match && k++ < shown;
+        if (on && !t._on) window.cvspShow(t, fresh++); else t.hidden = !on;
+        t._on = on;
       });
       if (gmore) gmore.hidden = k <= shown;
     };
@@ -88,7 +134,8 @@
         gapply();
       });
     });
-    if (gmore) gmore.addEventListener("click", function () { shown += STEP; gapply(); });
+    var gmoreFn = function () { shown += STEP; gapply(); };
+    if (gmore) { gmore.addEventListener("click", gmoreFn); window.cvspReach(gmore, gmoreFn); }
     gapply();
     /* gallery.html#conference 처럼 주소 끝에 분류를 붙이면 그 분류만 보여 줍니다. */
     var h = (location.hash || "").slice(1).toLowerCase();
@@ -640,21 +687,23 @@
   vids.forEach(function (v) { io.observe(v); });
 })();
 
-/* 홈 News / Gallery / LAB Life: 아래 "Load more" 하나를 누르면 각 섹션에 카드가 2줄씩 더 나옵니다. */
+/* 홈 Gallery / LAB Life: 아래로 스크롤해 끝에 닿으면 각 섹션에 카드가 2줄씩 더 나옵니다 ("Load more" 버튼은 예비용). */
 (function () {
   var btn = document.querySelector("[data-feed-more-all]");
   if (!btn) return;
   var boxes = document.querySelectorAll("[data-feed]");
   var left = function () { return document.querySelectorAll("[data-feed] .bcard.is-more[hidden]").length; };
   if (!left()) { btn.hidden = true; return; }
-  btn.addEventListener("click", function () {
+  var more = function () {
     boxes.forEach(function (box) {
       var step = parseInt(box.getAttribute("data-step"), 10) || 4;
       var rest = box.querySelectorAll(".bcard.is-more[hidden]");
-      for (var i = 0; i < rest.length && i < step; i++) rest[i].hidden = false;
+      for (var i = 0; i < rest.length && i < step; i++) window.cvspShow(rest[i], i);
     });
     if (!left()) btn.hidden = true;
-  });
+  };
+  btn.addEventListener("click", more);
+  window.cvspReach(btn, more);
 })();
 
 /* home hero photo carousel (Notion main page "oopy:slide"): the current photo in the middle,
@@ -748,6 +797,7 @@
   set(); window.addEventListener("resize", set);
   // year buttons: put the year label right under the sticky filter bar
   var go = function (id, smooth) {
+    if (window.cvspPubEnsure) window.cvspPubEnsure(id);
     var sec = document.getElementById(id);
     if (!sec || sec.hidden) return false;
     var label = sec.querySelector(".year-label") || sec;
