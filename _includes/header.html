@@ -1,7 +1,8 @@
 <header class="site-header">
   <div class="wrap header-inner">
     <a class="brand" href="{{ '/' | relative_url }}" aria-label="CVSP Lab home">
-      <img class="brand-logo" src="{{ '/images/logo/cvsp-logo-dark.png' | relative_url }}" alt="CVSP Lab" width="573" height="137">
+      <img class="brand-logo brand-logo-dark" src="{{ '/images/logo/cvsp-logo-dark.png' | relative_url }}" alt="CVSP Lab" width="573" height="137">
+      <img class="brand-logo brand-logo-light" src="{{ '/images/logo/cvsp-logo-light.png' | relative_url }}" alt="" aria-hidden="true" width="573" height="137">
     </a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
       <span class="sr">Menu</span><span class="bars" aria-hidden="true"></span>
@@ -14,3 +15,9 @@
     </nav>
   </div>
 </header>
+{% if page.slug == 'index' %}<script>/* home: at the top of the page the bar is transparent (the hero shows through); once scrolled it turns translucent white */
+(function () {
+  var h = document.querySelector(".site-header"), on = null;
+  var set = function () { var top = window.scrollY < 8; if (top !== on) { on = top; h.classList.toggle("is-top", top); } };
+  set(); window.addEventListener("scroll", set, { passive: true });
+})();</script>{% endif %}

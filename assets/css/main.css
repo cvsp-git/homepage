@@ -108,12 +108,27 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 /* ---------- header ---------- */
 .site-header {
   position: sticky; top: env(safe-area-inset-top, 0px); z-index: 50;
-  background: color-mix(in srgb, #ffffff 92%, transparent);
-  backdrop-filter: saturate(140%) blur(12px);
-  -webkit-backdrop-filter: saturate(140%) blur(12px);
+  background: color-mix(in srgb, #ffffff 78%, transparent);
+  backdrop-filter: saturate(140%) blur(14px);
+  -webkit-backdrop-filter: saturate(140%) blur(14px);
   border-bottom: 1px solid var(--line);
   color: var(--ink);
+  transition: background-color .25s ease, border-color .25s ease;
 }
+/* home only: the hero starts under the bar (68px + border), and at the very top of the page the bar is see-through
+   with light text over the dark hero (class .is-top set in header.html) */
+.page-index .site-header { margin-bottom: -69px; }
+.site-header.is-top { background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; border-bottom-color: transparent; color: var(--hero-ink); }
+.brand-logo-light, .site-header.is-top .brand-logo-dark { display: none; }
+.site-header.is-top .brand-logo-light { display: block; }
+.site-header.is-top .site-nav a { color: #dfe8f5; }
+.site-header.is-top .site-nav a:hover, .site-header.is-top .site-nav a.is-active { color: #fff; background: rgba(255, 255, 255, .14); }
+/* phone menu open: the bar is solid white like the menu below it */
+.nav-open .site-header.is-top { background: #fff; color: var(--ink); border-bottom-color: var(--line); }
+.nav-open .site-header.is-top .brand-logo-dark { display: block; }
+.nav-open .site-header.is-top .brand-logo-light { display: none; }
+.nav-open .site-header.is-top .site-nav a { color: #3d4f68; }
+.nav-open .site-header.is-top .site-nav a:hover, .nav-open .site-header.is-top .site-nav a.is-active { color: var(--pnu); background: var(--pnu-soft); }
 .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 68px; }
 .brand { display: flex; align-items: center; gap: 12px; color: inherit; text-decoration: none; }
 .brand:hover { color: inherit; }
@@ -153,6 +168,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   position: relative; overflow: hidden; isolation: isolate;
   background: radial-gradient(120% 80% at 80% 30%, #2a5694 0%, var(--hero-bg) 62%);
   color: var(--hero-ink);
+  padding-top: 68px;                          /* room for the see-through header bar on top of the hero */
 }
 .hero-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; cursor: grab; touch-action: pan-y; }
 .hero-canvas.dragging { cursor: grabbing; }
@@ -176,7 +192,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .hero-stats dd { margin: 0; font: 600 2rem/1 var(--f-display); font-variant-numeric: tabular-nums; }
 .hero-readout { position: absolute; right: max(20px, env(safe-area-inset-right, 0px)); bottom: 18px; font-size: .7rem; color: var(--hero-muted); opacity: .8; pointer-events: none; }
 /* mascot layout: Sanjini made of gaussians stands centered, the lab name sits under it */
-.hero.has-mascot { --stage: 220px; min-height: calc(100vh - 68px); min-height: calc(100svh - 68px); display: flex; flex-direction: column; justify-content: center; }
+.hero.has-mascot { --stage: 220px; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; }
 .hero.has-mascot .hero-inner { width: 100%; }
 .has-mascot .hero-inner { padding-top: var(--stage); justify-items: center; text-align: center; }
 .has-mascot .hero-title { max-width: none; font-size: clamp(1.9rem, 4.1vw, 3.6rem); }
