@@ -390,8 +390,9 @@ def sync_member_list(rows, rm, get):
                     if out: fn = os.path.basename(out); state.setdefault("member_photos", {})[slug] = att[0]
                 if fn: person["photo"] = "notion/" + fn; keep_photos.add(fn)
         groups.setdefault(g, []).append((n, person))  # same order as the Notion MEMBERS table
-    labels = [label for _, label in GROUPS]
-    labels[-1:-1] = sorted(g for g in groups if g not in labels)
+    # groups appear in the order of the Notion MEMBERS view (the group whose first person comes first goes first);
+    # Alumni always last
+    labels = sorted(groups, key=lambda g: (g == "Alumni", min(n for n, _ in groups[g])))
     out = [{"group": label, "people": [p for _, p in sorted(groups[label], key=lambda t: t[0])]} for label in labels if label in groups]
     for f in os.listdir(photo_dir):
         if f not in keep_photos and not args.dump: os.remove(os.path.join(photo_dir, f))

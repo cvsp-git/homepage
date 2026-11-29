@@ -46,6 +46,17 @@
   ]
  },
  {
+  "group": "M.S. Researcher",
+  "people": [
+   {
+    "name": "Daun Jeong",
+    "name_ko": "정다운",
+    "photo": "notion/daun-card.jpg",
+    "page": "/members/daun/"
+   }
+  ]
+ },
+ {
   "group": "M.S. Course",
   "people": [
    {
@@ -123,17 +134,6 @@
     "name_ko": "윤상연",
     "photo": "notion/sang-yeon-card.jpg",
     "page": "/members/sang-yeon/"
-   }
-  ]
- },
- {
-  "group": "M.S. Researcher",
-  "people": [
-   {
-    "name": "Daun Jeong",
-    "name_ko": "정다운",
-    "photo": "notion/daun-card.jpg",
-    "page": "/members/daun/"
    }
   ]
  },
