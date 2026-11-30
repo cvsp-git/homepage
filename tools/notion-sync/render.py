@@ -4,6 +4,13 @@ import html, json, re, urllib.parse
 OOPY_CODE = re.compile(r'cleanUrl|<head>|<style|oopy|^\s*speed:|^\s*type:\s*"crossfade"', re.M)
 
 
+def pic_tag(src):
+    """An image block. A big animated GIF is stored as .mp4 (media.py), so it plays like a GIF: silent, looping, no controls."""
+    if src.lower().endswith(".mp4"):
+        return '<video src="%s" autoplay loop muted playsinline preload="metadata"></video>' % src
+    return '<img src="%s" alt="" loading="lazy">' % src
+
+
 def plain(t):
     return "".join(seg[0] for seg in (t or []))
 
@@ -171,8 +178,8 @@ class Renderer:
             src = self.media("image", self.source(b), b, "")
             if not src: return []
             cap = self.rich(p.get("caption"))
-            return ["", pad + '<figure class="board-fig"><img src="%s" alt="" loading="lazy">%s</figure>' % (
-                src, '<figcaption markdown="span">%s</figcaption>' % cap if cap.strip() else ""), ""]
+            return ["", pad + '<figure class="board-fig">%s%s</figure>' % (
+                pic_tag(src), '<figcaption markdown="span">%s</figcaption>' % cap if cap.strip() else ""), ""]
         if t == "video":
             s = self.source(b)
             yt = re.search(r'(?:youtube\.com/watch\?v=|youtu\.be/|youtube\.com/embed/)([\w-]{6,})', s or "")
@@ -354,8 +361,8 @@ class HtmlRenderer(Renderer):
             src = self.media("image", self.source(b), b, "")
             if not src: return []
             cap = self.rich(p.get("caption"))
-            return ['<figure class="board-fig"><img src="%s" alt="" loading="lazy">%s</figure>' % (
-                src, "<figcaption>%s</figcaption>" % cap if cap.strip() else "")]
+            return ['<figure class="board-fig">%s%s</figure>' % (
+                pic_tag(src), "<figcaption>%s</figcaption>" % cap if cap.strip() else "")]
         if t in ("bookmark", "embed", "file", "pdf"):
             link = self.source(b) or plain(p.get("link"))
             if not link: return []
