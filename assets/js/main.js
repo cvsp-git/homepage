@@ -878,7 +878,10 @@ window.cvspReach = function (el, fn) {
     var cx = c.x + c.w / 2, cy = c.y + c.h * .5, R = c.h * .7 + H * .9;
     c.pts.forEach(function (p) {
       var a = p.jx * 6.283, gs = Math.sqrt(-2 * Math.log(1 - p.jy * .995)) * .55, r = R * Math.min(gs, 2.2);
-      p.sx = cx + Math.cos(a) * r; p.sy = cy + Math.sin(a) * r * .55; p.ox = Math.cos(a); p.oy = Math.sin(a) * .55;
+      // never below the band: what would land on the photos is folded back up (and drifts upward)
+      var dy = Math.sin(a) * r * .55, floor = H - 8 - cy;
+      if (dy > floor) dy = floor - (dy - floor) * .6;
+      p.sx = cx + Math.cos(a) * r; p.sy = Math.max(-40, cy + dy); p.ox = Math.cos(a); p.oy = -Math.abs(Math.sin(a)) * .55;
     });
   };
   var layout = function () {
