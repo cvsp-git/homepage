@@ -319,11 +319,11 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .pub-fig-ph { padding: 0 20px; text-align: center; }
 .pub-fig-ph b { font: 700 clamp(1.3rem, 2.2vw, 1.7rem)/1.1 var(--f-display); letter-spacing: -.02em; color: #e9f0fa; overflow-wrap: anywhere; }
 .pub-body { padding: 18px 22px; display: flex; flex-direction: column; flex: 1; min-width: 0; }
-.pub-kicker { display: flex; justify-content: space-between; gap: 8px; font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; color: var(--signal); margin-bottom: 8px; }
+.pub-kicker { display: flex; justify-content: space-between; gap: 8px; font-size: .92rem; letter-spacing: .06em; text-transform: uppercase; color: var(--signal); margin-bottom: 8px; }
 .pub[data-type="journal"] .pub-kicker { color: var(--pnu); }
 .pub-kicker span:last-child { color: var(--muted); }
 .pub-body .pub-title { font-size: 1.05rem; }
-.pub-body .pub-venue { font-size: .82rem; color: var(--muted); }
+.pub-body .pub-venue { font-size: .9rem; color: var(--muted); }
 .pub-body .pub-meta { margin-top: auto; padding-top: 14px; }
 .pub-id { font-size: .78rem; color: var(--signal); }
 .pub[data-type="journal"] .pub-id { color: var(--pnu); }
@@ -756,3 +756,9 @@ ol.values { list-style: none; padding: 0; margin: 0; counter-reset: v; }
 .hero-chars img:nth-of-type(2n).float { animation-delay: -1.6s; }
 @keyframes char-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -5px; } }
 @media (prefers-reduced-motion: reduce) { .hero-chars img.float { animation: none; } }
+
+/* Gallery > Birthday Party: one block per month */
+.bday-month { margin-top: 28px; }
+.bday-month:first-child { margin-top: 20px; }
+.bday-month h2 { font-size: 1.15rem; padding-bottom: 10px; border-bottom: 2px solid var(--ink); }
+.bday-month .board-grid { margin-top: 16px; }

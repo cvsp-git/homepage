@@ -3,12 +3,13 @@
 {% endcomment %}
 {% assign items = site.board | where: "kind", include.kind | sort: "order" %}
 {% assign first = include.cols | times: 2 %}
+{% comment %} LAB Life on the home page leaves out the birthday posts (they have their own tab on the Gallery page) {% endcomment %}
 <div class="feed-block feed-{{ include.kind }}" style="--cols: {{ include.cols }}" data-feed data-step="{{ first }}">
   <header class="feed-head">
     <h2>{{ include.title }}</h2>
     {% if include.all %}<a class="news-all" href="{{ include.all | relative_url }}">{{ include.alltext | default: "View all →" }}</a>{% endif %}
   </header>
   <div class="feed-cards">
-    {% for b in items limit: first %}{% include board-card.html b=b %}{% endfor %}
+    {% assign shown = 0 %}{% for b in items %}{% if shown >= first %}{% break %}{% endif %}{% if include.kind == "life" %}{% if b.title contains "irth" or b.title contains "생일" %}{% continue %}{% endif %}{% endif %}{% include board-card.html b=b %}{% assign shown = shown | plus: 1 %}{% endfor %}
   </div>
 </div>

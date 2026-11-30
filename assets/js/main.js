@@ -126,9 +126,15 @@ window.cvspReach = function (el, fn) {
   if (gf) {
     /* 갤러리: 분류마다 처음에는 STEP장만 보이고, "Load more"를 누를 때마다 GMORE장씩 더 나옵니다 (분류를 바꾸면 다시 처음부터). */
     var STEP = 8, GMORE = 8, gcat = "gallery", shown = STEP;
-    var gchips = gf.querySelectorAll(".chip"), gcards = document.querySelectorAll(".board-grid .bcard");
+    var gchips = gf.querySelectorAll(".chip"), gcards = document.querySelectorAll("[data-gallery-cards] .bcard");
+    var gmain = document.querySelector("[data-gallery-cards]"), gbday = document.querySelector("[data-bday]");
     var gmore = document.querySelector("[data-gallery-more]");
     var gapply = function () {
+      // Birthday Party: every birthday post at once, grouped by month (no Load more)
+      var bd = gcat === "birthday" && gbday;
+      if (gbday) { gbday.hidden = !bd; gbday.style.display = bd ? "" : "none"; }
+      if (gmain) gmain.style.display = bd ? "none" : "";   // .board-grid sets display, so hidden alone is not enough
+      if (bd) { if (gmore) gmore.hidden = true; return; }
       var k = 0;
       gcards.forEach(function (t) {
         var match = gcat === "all" || t.classList.contains("bcard-" + gcat);

@@ -4,7 +4,8 @@ title: Gallery
 slug: gallery
 description: "Conference trips, seminars, celebrations, and everyday lab life at the CVSP Lab, Pusan National University."
 ---
-{% comment %} 사진 카드는 _board 폴더의 gallery-*.md(학회·세미나), life-*.md(Lab Life) 파일입니다. {% endcomment %}
+{% comment %} 사진 카드는 _board 폴더의 gallery-*.md(학회·세미나), life-*.md(Lab Life) 파일입니다.
+   제목에 "Birthday"/"birthday"/"생일"이 들어간 Lab Life 게시물은 Birthday Party 탭에 월별로 모입니다. {% endcomment %}
 {% assign gal = site.board | where: "kind", "gallery" | sort: "order" %}
 {% assign life = site.board | where: "kind", "life" | sort: "order" %}
 <section class="page-head">
@@ -19,10 +20,16 @@ description: "Conference trips, seminars, celebrations, and everyday lab life at
     <div class="chips" data-gallery-filter aria-label="Filter photos">
       <button type="button" class="chip is-on" data-cat="gallery">Conferences &amp; Events</button>
       <button type="button" class="chip" data-cat="life">Lab Life</button>
+      <button type="button" class="chip" data-cat="birthday">Birthday Party</button>
     </div>
-    <div class="board-grid">
+    <div class="board-grid" data-gallery-cards>
       {% for b in gal %}{% include board-card.html b=b more=true %}{% endfor %}
-      {% for b in life %}{% include board-card.html b=b more=true %}{% endfor %}
+      {% for b in life %}{% unless b.title contains "irth" or b.title contains "생일" %}{% include board-card.html b=b more=true %}{% endunless %}{% endfor %}
+    </div>
+    {% assign bdays = site.board | where: "kind", "life" | sort: "date" | reverse %}
+    <div class="bday-months" data-bday hidden>
+      {% assign cur = "" %}{% for b in bdays %}{% if b.title contains "irth" or b.title contains "생일" %}{% assign ym = b.date | date: "%Y-%m" %}{% if ym != cur %}{% unless cur == "" %}</div></section>{% endunless %}{% assign cur = ym %}
+      <section class="bday-month"><h2>{{ b.date | date: "%B %Y" }}</h2><div class="board-grid">{% endif %}{% include board-card.html b=b cls="birthday" %}{% endif %}{% endfor %}{% unless cur == "" %}</div></section>{% endunless %}
     </div>
     <div class="feed-more-row"><button type="button" class="feed-more" data-gallery-more hidden>Load more</button></div>
   </div>
