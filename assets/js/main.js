@@ -855,7 +855,7 @@ window.cvspReach = function (el, fn) {
   // Sanjini first, then the friends from tallest to smallest; s = height from the guidebook line-up (p.11), Rocky = 1
   var ROW = [{ k: "sanjini", s: 1 / 1.294, name: "Sanjini" }, { k: "rocky", s: 1, name: "Rocky" }, { k: "daeny", s: .601 / 1.294, name: "Daeny" },
              { k: "tory", s: .373 / 1.294, name: "Tory" }, { k: "buddy", s: .287 / 1.294, name: "Buddy" }];
-  var W = 0, H = 0, dpr = 1, chars = [], total = 0;
+  var W = 0, H = 0, dpr = 1, chars = [], total = 0, offX = 0, offY = 0;
   var ease = function (t) { return t < 0 ? 0 : t > 1 ? 1 : 1 - Math.pow(1 - t, 3); };
   ROW.forEach(function (R) {
     var D = DATA[R.k]; if (!D) return;
@@ -873,10 +873,19 @@ window.cvspReach = function (el, fn) {
     chars.push(ch);
   });
   if (!chars.length) return;
-  var spots = function (c) { c.pts.forEach(function (p) { p.sx = (p.jx * 1.1 - .05) * W; p.sy = p.jy * H; }); };
+  // burst: the gaussians fly out from the character in every direction; dense near it, thinning out with distance (no hard edge)
+  var spots = function (c) {
+    var cx = c.x + c.w / 2, cy = c.y + c.h * .5, R = c.h * .7 + H * .9;
+    c.pts.forEach(function (p) {
+      var a = p.jx * 6.283, gs = Math.sqrt(-2 * Math.log(1 - p.jy * .995)) * .55, r = R * Math.min(gs, 2.2);
+      p.sx = cx + Math.cos(a) * r; p.sy = cy + Math.sin(a) * r * .55; p.ox = Math.cos(a); p.oy = Math.sin(a) * .55;
+    });
+  };
   var layout = function () {
     dpr = Math.min(window.devicePixelRatio || 1, 2); W = box.clientWidth; H = box.clientHeight;
-    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); if (gl) gl.viewport(0, 0, cv.width, cv.height);
+    // the canvas reaches past the band (over the photos and the sides) so the burst is not cut off
+    offX = -cv.offsetLeft; offY = -cv.offsetTop;
+    cv.width = Math.round(cv.clientWidth * dpr); cv.height = Math.round(cv.clientHeight * dpr); if (gl) gl.viewport(0, 0, cv.width, cv.height);
     var hMax = (H - 8) * .96, gap = Math.min(W * .04, 40);
     var tot = chars.reduce(function (a, c) { return a + c.s * hMax * c.ar; }, 0) + gap * (chars.length - 1), k = Math.min(1, (W * .94) / tot);
     var x = (W - tot * k) / 2;
@@ -932,14 +941,15 @@ window.cvspReach = function (el, fn) {
         if (c.state === "out") k = 1 - k;
         var gw = 1 - k, tx = c.x + p.u * c.w, ty = c.y + p.v * c.h;
         // while scattered each gaussian drifts slowly and twinkles; about one in eight sparkles brighter
-        var bx = p.sx + Math.sin(T * .35 + p.dr * 7) * 10 * gw, by = p.sy + Math.cos(T * .3 + p.ph * 5) * 6 * gw;
+        var drift = c.state === "out" ? Math.min(c.t, 12) * 2.2 : 0;   // keeps spreading out slowly, like smoke
+        var bx = p.sx + (p.ox || 0) * drift + Math.sin(T * .35 + p.dr * 7) * 10 * gw, by = p.sy + (p.oy || 0) * drift + Math.cos(T * .3 + p.ph * 5) * 6 * gw;
         var x = bx + (tx - bx) * k, y = by + (ty - by) * k, w2 = k * k;
         var ax = p.ax * c.h * w2 + p.r0 * (1 - w2), ay = p.ay * c.h * w2 + p.r0 * (1 - w2), cs = Math.cos(p.th), sn = Math.sin(p.th);
         var tw = .5 + .5 * Math.sin(T * p.sp * 2.2 + p.ph), so = p.hi ? .25 + .6 * tw * tw : .12 + .16 * tw;
         var op = (p.op * w2 + so * (1 - w2)) * fade, glow = gw * (p.hi ? 1 : .35);
         for (var q = 0; q < 6; q++) {
           var o = n * STR;
-          arr[o] = CORN[q * 2]; arr[o + 1] = CORN[q * 2 + 1]; arr[o + 2] = x * dpr; arr[o + 3] = y * dpr;
+          arr[o] = CORN[q * 2]; arr[o + 1] = CORN[q * 2 + 1]; arr[o + 2] = (x + offX) * dpr; arr[o + 3] = (y + offY) * dpr;
           arr[o + 4] = cs * ax * dpr; arr[o + 5] = sn * ax * dpr; arr[o + 6] = -sn * ay * dpr; arr[o + 7] = cs * ay * dpr;
           arr[o + 8] = p.r; arr[o + 9] = p.g; arr[o + 10] = p.b; arr[o + 11] = op; arr[o + 12] = glow; n++;
         }
