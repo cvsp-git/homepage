@@ -852,9 +852,11 @@ window.cvspReach = function (el, fn) {
   try { gl = cv.getContext("webgl", { premultipliedAlpha: true, alpha: true, antialias: false }); } catch (e) { gl = null; }
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var base = box.getAttribute("data-src");
-  // Sanjini first, then the friends from tallest to smallest; s = height from the guidebook line-up (p.11), Rocky = 1
-  var ROW = [{ k: "sanjini", s: 1 / 1.294, name: "Sanjini" }, { k: "rocky", s: 1, name: "Rocky" }, { k: "daeny", s: .601 / 1.294, name: "Daeny" },
-             { k: "tory", s: .373 / 1.294, name: "Tory" }, { k: "buddy", s: .287 / 1.294, name: "Buddy" }];
+  // only Sanjini, in the middle (2026-11-30). To bring the friends back, use this row instead
+  // (Sanjini first, then tallest to smallest; s = height from the guidebook line-up p.11, Rocky = 1):
+  // [{ k: "sanjini", s: 1 / 1.294, name: "Sanjini" }, { k: "rocky", s: 1, name: "Rocky" }, { k: "daeny", s: .601 / 1.294, name: "Daeny" },
+  //  { k: "tory", s: .373 / 1.294, name: "Tory" }, { k: "buddy", s: .287 / 1.294, name: "Buddy" }]
+  var ROW = [{ k: "sanjini", s: 1, name: "Sanjini" }];
   var W = 0, H = 0, dpr = 1, chars = [], total = 0, offX = 0, offY = 0;
   var ease = function (t) { return t < 0 ? 0 : t > 1 ? 1 : 1 - Math.pow(1 - t, 3); };
   ROW.forEach(function (R) {
