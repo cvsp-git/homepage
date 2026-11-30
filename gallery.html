@@ -26,11 +26,10 @@ description: "Conference trips, seminars, celebrations, and everyday lab life at
       {% for b in gal %}{% include board-card.html b=b more=true %}{% endfor %}
       {% for b in life %}{% unless b.title contains "irth" or b.title contains "생일" %}{% include board-card.html b=b more=true %}{% endunless %}{% endfor %}
     </div>
+    {% comment %} Birthday Party: a small calendar for every month of each year; days with a birthday post show its photo and open the post {% endcomment %}
     {% assign bdays = site.board | where: "kind", "life" | sort: "date" | reverse %}
-    <div class="bday-months" data-bday hidden>
-      {% assign cur = "" %}{% for b in bdays %}{% if b.title contains "irth" or b.title contains "생일" %}{% assign ym = b.date | date: "%Y-%m" %}{% if ym != cur %}{% unless cur == "" %}</div></section>{% endunless %}{% assign cur = ym %}
-      <section class="bday-month"><h2>{{ b.date | date: "%B %Y" }}</h2><div class="board-grid">{% endif %}{% include board-card.html b=b cls="birthday" %}{% endif %}{% endfor %}{% unless cur == "" %}</div></section>{% endunless %}
-    </div>
+    <div class="bday-cal" data-bday hidden></div>
+    <script type="application/json" data-bday-list>[{% assign first = true %}{% for b in bdays %}{% if b.title contains "irth" or b.title contains "생일" %}{% unless first %},{% endunless %}{% assign first = false %}{"d":"{{ b.date | date: '%Y-%m-%d' }}","t":{{ b.title | jsonify }},"u":"{{ b.url | relative_url }}","i":"{% if b.image != '' %}{% if b.image contains '://' %}{{ b.image }}{% else %}{{ '/images/gallery/' | append: b.image | relative_url }}{% endif %}{% endif %}"}{% endif %}{% endfor %}]</script>
     <div class="feed-more-row"><button type="button" class="feed-more" data-gallery-more hidden>Load more</button></div>
   </div>
 </section>

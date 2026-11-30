@@ -129,12 +129,42 @@ window.cvspReach = function (el, fn) {
     var gchips = gf.querySelectorAll(".chip"), gcards = document.querySelectorAll("[data-gallery-cards] .bcard");
     var gmain = document.querySelector("[data-gallery-cards]"), gbday = document.querySelector("[data-bday]");
     var gmore = document.querySelector("[data-gallery-more]");
+    // Birthday Party calendar: one block per year (newest first), twelve small month calendars in it;
+    // a day with a birthday post shows the post's photo and opens the post
+    var calDone = false, buildCal = function () {
+      if (calDone || !gbday) return; calDone = true;
+      var src = document.querySelector("[data-bday-list]"), list = [];
+      try { list = JSON.parse(src.textContent); } catch (e) { list = []; }
+      var byDay = {}, years = {};
+      list.forEach(function (b) { (byDay[b.d] = byDay[b.d] || []).push(b); years[b.d.slice(0, 4)] = (years[b.d.slice(0, 4)] || 0) + 1; });
+      var MON = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+      var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+      var html = "";
+      Object.keys(years).sort().reverse().forEach(function (y) {
+        html += '<section class="bd-year"><h2>' + y + ' <span>' + years[y] + (years[y] > 1 ? " parties" : " party") + '</span></h2><div class="bd-months">';
+        for (var m = 0; m < 12; m++) {
+          var first = new Date(+y, m, 1).getDay(), days = new Date(+y, m + 1, 0).getDate(), mm = ("0" + (m + 1)).slice(-2), cnt = 0, cells = "";
+          for (var e = 0; e < first; e++) cells += "<span></span>";
+          for (var d = 1; d <= days; d++) {
+            var key = y + "-" + mm + "-" + ("0" + d).slice(-2), ev = byDay[key];
+            if (ev) {
+              cnt += ev.length;
+              cells += '<a class="bd-day is-on" href="' + ev[0].u + '" title="' + esc(ev.map(function (x) { return x.t; }).join(" / ")) + '"' +
+                (ev[0].i ? ' style="background-image:url(\'' + ev[0].i + '\')"' : "") + '><b>' + d + '</b>' + (ev.length > 1 ? '<i>' + ev.length + '</i>' : "") + "</a>";
+            } else cells += '<span class="bd-day">' + d + "</span>";
+          }
+          html += '<div class="bd-month' + (cnt ? " has" : "") + '"><h3>' + MON[m] + '</h3><div class="bd-grid"><span class="bd-wd">S</span><span class="bd-wd">M</span><span class="bd-wd">T</span><span class="bd-wd">W</span><span class="bd-wd">T</span><span class="bd-wd">F</span><span class="bd-wd">S</span>' + cells + "</div></div>";
+        }
+        html += "</div></section>";
+      });
+      gbday.innerHTML = html || "<p>No birthday posts yet.</p>";
+    };
     var gapply = function () {
       // Birthday Party: every birthday post at once, grouped by month (no Load more)
       var bd = gcat === "birthday" && gbday;
       if (gbday) { gbday.hidden = !bd; gbday.style.display = bd ? "" : "none"; }
       if (gmain) gmain.style.display = bd ? "none" : "";   // .board-grid sets display, so hidden alone is not enough
-      if (bd) { if (gmore) gmore.hidden = true; return; }
+      if (bd) { if (gmore) gmore.hidden = true; buildCal(); return; }
       var k = 0;
       gcards.forEach(function (t) {
         var match = gcat === "all" || t.classList.contains("bcard-" + gcat);
