@@ -846,3 +846,14 @@ ol.values { list-style: none; padding: 0; margin: 0; counter-reset: v; }
 /* recruiting band: a night sky; stars are drawn and twinkle on a canvas (main.js) */
 .recruit-band { background: radial-gradient(60% 90% at 80% 100%, #2a5694 0%, transparent 70%), linear-gradient(180deg, #0b1d3a 0%, var(--hero-bg) 70%, #1d3f70 100%); }
 .recruit-sky { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+/* Home: soft clusters of gaussians in a corner of the white sections, echoing the hero (tools/make_bg_gaussians.py) */
+.page-index .home-news, .page-index .research-hub, .page-index .home-feed { position: relative; isolation: isolate; overflow: clip; }
+.page-index .home-news::after, .page-index .research-hub::after, .page-index .home-feed::after { content: ""; position: absolute; z-index: -1; pointer-events: none; width: 520px; height: 380px; background: no-repeat center / contain; }
+.page-index .home-news::after { right: -70px; top: 50px; background-image: url("../../images/home/bg-gaussians-1.svg"); }
+.page-index .research-hub::after { left: 0; top: 0; width: 100%; height: 100%;
+  background-image: url("../../images/home/bg-gaussians-2.svg"), url("../../images/home/bg-gaussians-4.svg"), url("../../images/home/bg-gaussians-5.svg");
+  background-size: 520px 380px; background-position: left -60px top -30px, right -80px center, left -70px bottom -60px; }
+.page-index .home-feed::after { right: -90px; bottom: -70px; background-image: url("../../images/home/bg-gaussians-3.svg"); }
+@media (max-width: 760px) { .page-index .home-news::after, .page-index .research-hub::after, .page-index .home-feed::after { width: 340px; height: 250px; }   .page-index .research-hub::after { width: 100%; height: 100%; background-size: 340px 250px; }
+}
