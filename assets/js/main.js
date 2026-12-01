@@ -921,7 +921,7 @@ window.cvspReach = function (el, fn) {
       p.sx = cx + Math.cos(a) * r; p.sy = Math.max(-12, cy + dy);   // and not past the top of the canvas (28px above the box) p.ox = Math.cos(a); p.oy = -Math.abs(Math.sin(a)) * .55;
     });
   };
-  var title = box.querySelector(".hero-title");
+  var title = box.querySelector(".hero-text") || box.querySelector(".hero-title");
   var place = function (c, x, y) {
     c.x = x; c.y = y;
     c.el.style.left = c.x + "px"; c.el.style.top = c.y + "px"; c.el.style.width = c.w + "px"; c.el.style.height = c.h + "px";
@@ -930,9 +930,12 @@ window.cvspReach = function (el, fn) {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     box.style.minHeight = ""; box.style.paddingTop = "";
     W = box.clientWidth;
-    // where the lab name's text actually is (the h1 spans the whole width)
-    var bb = box.getBoundingClientRect(), rg = document.createRange(); rg.selectNodeContents(title);
-    var tr = rg.getBoundingClientRect(), tL = tr.left - bb.left, tR = tr.right - bb.left;
+    // where the text of the lab name and the lede actually is (the blocks span the whole width)
+    var bb = box.getBoundingClientRect(), tL = 1e9, tR = -1e9, parts = title.querySelectorAll("h1, p");
+    [].forEach.call(parts.length ? parts : [title], function (e) {
+      var rg = document.createRange(); rg.selectNodeContents(e); var r = rg.getBoundingClientRect();
+      tL = Math.min(tL, r.left - bb.left); tR = Math.max(tR, r.right - bb.left);
+    });
     var left = chars.filter(function (c) { return c.k === "sanjini" || c.k === "rocky"; }), right = chars.filter(function (c) { return left.indexOf(c) < 0; });
     var hR = Math.min(Math.max(110, Math.min(190, window.innerHeight * .17)), W * .14)   /* = --char-h in main.css */, gap = Math.max(10, hR * .1), side = Math.max(28, hR * .25), edge = 16;
     var wid = function (g) { return g.reduce(function (a, c) { return a + c.s * hR * (c.big || 1) * c.ar; }, 0) + gap * (g.length - 1); };
@@ -941,12 +944,14 @@ window.cvspReach = function (el, fn) {
       // Sanjini & Rocky stand left of the lab name, Daeny, Tory & Buddy right of it, all on one floor line
       var x = tL - side - wid(left) * k;
       hR *= k; gap *= k;
-      // the tallest pokes up beside the eyebrow (see --chars-extra in main.css)
-      box.style.minHeight = Math.round(hR * .64) + "px"; H = box.clientHeight;
+      box.style.minHeight = Math.round(hR + 12) + "px"; H = box.clientHeight;
+      // each side is centred on the text group (its tallest character fills the height), standing on one floor line
+      bb = box.getBoundingClientRect(); var tb = title.getBoundingClientRect(), mid = (tb.top + tb.bottom) / 2 - bb.top;
+      var floor = function (g) { return mid + Math.max.apply(null, g.map(function (c) { return c.h; })) / 2; };
       chars.forEach(function (c) { c.h = c.s * hR * (c.big || 1); c.w = c.h * c.ar; });
-      left.forEach(function (c) { place(c, x, H - 6 - c.h); x += c.w + gap; });
+      var fl = floor(left); left.forEach(function (c) { place(c, x, fl - c.h); x += c.w + gap; });
       x = tR + side;
-      right.forEach(function (c) { place(c, x, H - 6 - c.h); x += c.w + gap; });
+      var fr = floor(right); right.forEach(function (c) { place(c, x, fr - c.h); x += c.w + gap; });
     } else {
       // phones and narrow windows: everyone in one row above the lab name
       var rowH = Math.max(84, Math.min(130, W * .28)), hMax = (rowH - 8) * .96, g2 = Math.min(W * .04, 24);

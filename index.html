@@ -17,15 +17,17 @@ description: "Computer Vision & Signal Processing Lab (CVSP) at Pusan National U
     {% endif %}
     <p class="eyebrow eyebrow-hero">{{ site.university }} · {{ site.department_short }}</p>
     {% if home.slides and home.slides.size > 0 %}
-    {% comment %} Sanjini & Rocky left of the lab name, the other friends right of it: the official guidebook images (images/logo/characters/),
+    {% comment %} Sanjini & Rocky left of the lab name and lede (one group, the characters centred on it), the other friends right of it: the official guidebook images (images/logo/characters/),
        gathered from 2D gaussians (assets/js/characters-2d-data.js). On phones they stand in one row above the name. {% endcomment %}
+    {% capture lede %}<p class="hero-lede">{% if home.lede and home.lede != "" %}{{ home.lede }}{% else %}We build spatial multimodal AI that understands, generates, and interacts with the physical world, from 4D scene reconstruction to robots that reason about the space around them.{% endif %}</p>{% endcapture %}
     <div class="hero-chars" data-hero-chars data-src="{{ '/images/logo/characters/' | relative_url }}"><canvas aria-hidden="true"></canvas>
-    <h1 id="hero-title" class="hero-title">Computer Vision &amp; Signal Processing Lab</h1>
+    <div class="hero-text"><h1 id="hero-title" class="hero-title">Computer Vision &amp; Signal Processing Lab</h1>
+    {{ lede }}</div>
     </div>
     {% else %}
     <h1 id="hero-title" class="hero-title">Computer Vision &amp; Signal Processing Lab</h1>
-    {% endif %}
     <p class="hero-lede">{% if home.lede and home.lede != "" %}{{ home.lede }}{% else %}We build spatial multimodal AI that understands, generates, and interacts with the physical world, from 4D scene reconstruction to robots that reason about the space around them.{% endif %}</p>
+    {% endif %}
     {% unless home.slides and home.slides.size > 0 %}<div class="hero-actions">
       <a class="btn btn-ghost" href="{{ '/join' | relative_url }}">Join the lab</a>
     </div>{% endunless %}
