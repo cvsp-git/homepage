@@ -933,14 +933,15 @@ window.cvspReach = function (el, fn) {
     var bb = box.getBoundingClientRect(), rg = document.createRange(); rg.selectNodeContents(title);
     var tr = rg.getBoundingClientRect(), tL = tr.left - bb.left, tR = tr.right - bb.left;
     var left = chars.filter(function (c) { return c.k === "sanjini" || c.k === "rocky"; }), right = chars.filter(function (c) { return left.indexOf(c) < 0; });
-    var hR = Math.max(120, Math.min(210, W * .14)), gap = Math.max(10, hR * .1), side = Math.max(28, hR * .25), edge = 16;
+    var hR = Math.min(Math.max(110, Math.min(190, window.innerHeight * .17)), W * .14)   /* = --char-h in main.css */, gap = Math.max(10, hR * .1), side = Math.max(28, hR * .25), edge = 16;
     var wid = function (g) { return g.reduce(function (a, c) { return a + c.s * hR * c.ar; }, 0) + gap * (g.length - 1); };
     var k = Math.min(1, (tL - side - edge) / wid(left), (W - tR - side - edge) / wid(right));
     if (W >= 760 && k >= .6) {
       // Sanjini & Rocky stand left of the lab name, Daeny, Tory & Buddy right of it, all on one floor line
       var x = tL - side - wid(left) * k;
       hR *= k; gap *= k;
-      box.style.minHeight = Math.round(hR + 12) + "px"; H = box.clientHeight;
+      // the tallest pokes up beside the eyebrow (see --chars-extra in main.css)
+      box.style.minHeight = Math.round(hR * .72 + 10) + "px"; H = box.clientHeight;
       chars.forEach(function (c) { c.h = c.s * hR; c.w = c.h * c.ar; });
       left.forEach(function (c) { place(c, x, H - 6 - c.h); x += c.w + gap; });
       x = tR + side;
