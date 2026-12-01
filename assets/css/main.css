@@ -777,3 +777,13 @@ ol.values { list-style: none; padding: 0; margin: 0; counter-reset: v; }
 @media (max-width: 1100px) { .bd-months { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (max-width: 760px) { .bd-months { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 520px) { .bd-months { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* home page scroll reveal (added by main.js; without JS nothing is hidden) */
+.rv { opacity: 0; transition: opacity .8s ease, transform .8s cubic-bezier(.2, .7, .2, 1); transition-delay: var(--rv-d, 0ms); will-change: opacity, transform; }
+.rv-up { transform: translateY(36px); }
+.rv-left { transform: translateX(-56px); }
+.rv-right { transform: translateX(56px); }
+.rv-zoom { transform: scale(.94); }
+.rv.rv-on { opacity: 1; transform: none; }
+@media (max-width: 760px) { .rv-left, .rv-right { transform: translateY(32px); } }
+.page-index #main { overflow-x: clip; }   /* the side slide-ins never make the page scroll sideways */

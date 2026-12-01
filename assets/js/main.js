@@ -1004,3 +1004,23 @@ window.cvspReach = function (el, fn) {
   };
   requestAnimationFrame(tick);
 })();
+
+/* Home page: sections come in as you scroll down (fade up, slide in from the sides, a small stagger inside lists).
+   Everything is visible without JavaScript or with "reduce motion"; each part animates once. */
+(function () {
+  if (!document.body.classList.contains("page-index")) return;
+  if (!("IntersectionObserver" in window) || (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
+  var add = function (sel, fx, step) {
+    document.querySelectorAll(sel).forEach(function (el, i) { el.classList.add("rv", "rv-" + fx); el.style.setProperty("--rv-d", (step ? i * step : 0) + "ms"); });
+  };
+  add(".home-news .news-head", "up"); add(".home-news .news-strip", "up");
+  add("#research .research-head", "up"); add("#research .research-overview", "zoom");
+  add("#research .focus-list li", "up", 90); add("#research .recruit-card", "right");
+  add("#demos .section-head", "up");
+  document.querySelectorAll("#demos .demo").forEach(function (el, i) { el.classList.add("rv", i === 0 ? "rv-up" : (i % 2 ? "rv-left" : "rv-right")); });
+  add(".home-feed .feed-block:first-child", "left"); add(".home-feed .feed-block:last-child", "right");
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("rv-on"); io.unobserve(e.target); } });
+  }, { threshold: 0.15, rootMargin: "0px 0px -8% 0px" });
+  document.querySelectorAll(".rv").forEach(function (el) { io.observe(el); });
+})();
