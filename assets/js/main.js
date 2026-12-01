@@ -918,7 +918,8 @@ window.cvspReach = function (el, fn) {
       // never below the band: what would land on the photos is folded back up (and drifts upward)
       var dy = Math.sin(a) * r * .55, floor = H - 8 - cy;
       if (dy > floor) dy = floor - (dy - floor) * .6;
-      p.sx = cx + Math.cos(a) * r; p.sy = Math.max(-12, cy + dy);   // and not past the top of the canvas (28px above the box) p.ox = Math.cos(a); p.oy = -Math.abs(Math.sin(a)) * .55;
+      // and not past the top of the canvas (28px above the box)
+      p.sx = cx + Math.cos(a) * r; p.sy = Math.max(-12, cy + dy); p.ox = Math.cos(a); p.oy = -Math.abs(Math.sin(a)) * .55;
     });
   };
   var title = box.querySelector(".hero-text") || box.querySelector(".hero-title");
