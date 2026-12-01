@@ -880,7 +880,7 @@ window.cvspReach = function (el, fn) {
    At rest they are the official guidebook images, unchanged (images/logo/characters/).
    Each character is also fitted with 2D gaussians (assets/js/characters-2d-data.js, tools/train_2d_gaussians.py):
    on load the gaussians twinkle around them, fly home, take the character's shape, and the official image fades in.
-   Click a character: it bursts into twinkling gaussians; click it (or the empty band) again: it gathers back. */
+   Click a character: it bursts into twinkling gaussians over the whole navy hero; click it (or the empty navy area) again: it gathers back. */
 (function () {
   var box = document.querySelector("[data-hero-chars]"), DATA = window.CVSP_CHARS2D;
   if (!box || !DATA) return;
@@ -910,16 +910,13 @@ window.cvspReach = function (el, fn) {
     chars.push(ch);
   });
   if (!chars.length) return;
-  // burst: the gaussians fly out from the character in every direction; dense near it, thinning out with distance (no hard edge)
+  // burst: the gaussians spread evenly over the whole navy hero (not over the photo band), then drift and twinkle
+  var A = { x0: 0, y0: 0, x1: 1, y1: 1 }, SL = { y0: 0, y1: 0 }, hero = box.closest(".hero"), slidesEl = hero && hero.querySelector(".hero-slides");
   var spots = function (c) {
-    var cx = c.x + c.w / 2, cy = c.y + c.h * .5, R = c.h * .7 + H * .9;
     c.pts.forEach(function (p) {
-      var a = p.jx * 6.283, gs = Math.sqrt(-2 * Math.log(1 - p.jy * .995)) * .55, r = R * Math.min(gs, 2.2);
-      // never below the band: what would land on the photos is folded back up (and drifts upward)
-      var dy = Math.sin(a) * r * .55, floor = H - 8 - cy;
-      if (dy > floor) dy = floor - (dy - floor) * .6;
-      // and not past the top of the canvas (28px above the box)
-      p.sx = cx + Math.cos(a) * r; p.sy = Math.max(-12, cy + dy); p.ox = Math.cos(a); p.oy = -Math.abs(Math.sin(a)) * .55;
+      var x, y, n = 0;
+      do { x = A.x0 + Math.random() * (A.x1 - A.x0); y = A.y0 + Math.random() * (A.y1 - A.y0); } while (n++ < 40 && y > SL.y0 && y < SL.y1);
+      var a = Math.random() * 6.283; p.sx = x; p.sy = y; p.ox = Math.cos(a) * .4; p.oy = Math.sin(a) * .4;
     });
   };
   var title = box.querySelector(".hero-text") || box.querySelector(".hero-title");
@@ -962,7 +959,13 @@ window.cvspReach = function (el, fn) {
       chars.forEach(function (c) { c.h = c.s * hMax * kk; c.w = c.h * c.ar; place(c, x2, rowH - 4 - c.h); x2 += c.w + g2 * kk; });
       H = rowH;   // the burst stays in the row band, off the title
     }
-    // the canvas reaches past the box (above it and to the sides) so the burst is not cut off
+    // the canvas covers the whole hero so the burst can reach every part of the navy area (below the header, off the photos)
+    if (hero) {
+      var b0 = box.getBoundingClientRect(), hr = hero.getBoundingClientRect(), sr = slidesEl ? slidesEl.getBoundingClientRect() : null;
+      cv.style.top = (hr.top - b0.top) + "px"; cv.style.left = (hr.left - b0.left) + "px"; cv.style.width = hr.width + "px"; cv.style.height = hr.height + "px";
+      A = { x0: hr.left - b0.left + 6, y0: hr.top - b0.top + 70, x1: hr.right - b0.left - 6, y1: hr.bottom - b0.top - 6 };
+      if (sr) SL = { y0: sr.top - b0.top - 6, y1: sr.bottom - b0.top + 6 };
+    }
     offX = -cv.offsetLeft; offY = -cv.offsetTop;
     cv.width = Math.round(cv.clientWidth * dpr); cv.height = Math.round(cv.clientHeight * dpr); if (gl) gl.viewport(0, 0, cv.width, cv.height);
     chars.forEach(function (c) { if (c.state === "out") spots(c); });
@@ -972,9 +975,9 @@ window.cvspReach = function (el, fn) {
     if (c.state === "out") { c.state = "in"; c.t = 0; c.pts.forEach(function (p) { p.dl = Math.random() * .35; }); }
     else { c.state = "out"; c.t = 0; c.pts.forEach(function (p) { p.dl = Math.random() * .3; p.jx = Math.random(); p.jy = Math.random(); }); spots(c); c.el.classList.remove("float"); }
   };
-  // a click on the empty band gathers whoever is scattered there
-  box.addEventListener("click", function (e) {
-    if (e.target !== box) return;
+  // a click on the empty navy area gathers whoever is scattered
+  (hero || box).addEventListener("click", function (e) {
+    if (e.target.closest && e.target.closest(".hero-slides, a, button, img")) return;
     chars.forEach(function (c) { if (c.state === "out") toggle(c); });
   });
   // on load each character gathers from a loose cloud of its own gaussians around where it stands (like the old 3D characters)
