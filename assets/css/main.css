@@ -794,3 +794,55 @@ ol.values { list-style: none; padding: 0; margin: 0; counter-reset: v; }
 .rv.rv-on { opacity: 1; transform: none; }
 @media (max-width: 760px) { .rv-left, .rv-right { transform: translateY(32px); } }
 .page-index #main { overflow-x: clip; }   /* the side slide-ins never make the page scroll sideways */
+
+/* ===== Home: waves under the hero, research hub (topics + demos), recruiting band ===== */
+/* Three layers of navy waves hang from the hero into the white news section and drift slowly, like the sea off Busan */
+.page-index .home-news { position: relative; background: var(--bg); padding-top: calc(clamp(56px, 8vw, 96px) + 56px); }
+.page-index .home-news::before { content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 96px; pointer-events: none;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 96'%3E%3Cpath d='M0 30Q180 52 360 30T720 30T1080 30T1440 30V0H0Z' fill='%2317335c'/%3E%3C/svg%3E") 0 0 / 1440px 96px repeat-x,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 96'%3E%3Cpath d='M0 44Q120 70 240 44T480 44T720 44T960 44T1200 44T1440 44V0H0Z' fill='%232a5694' fill-opacity='.55'/%3E%3C/svg%3E") 0 0 / 1440px 96px repeat-x,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 96'%3E%3Cpath d='M0 58Q180 30 360 58T720 58T1080 58T1440 58V0H0Z' fill='%233fd3e0' fill-opacity='.22'/%3E%3C/svg%3E") 0 0 / 1440px 96px repeat-x,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 96'%3E%3Cpath d='M0 70Q240 88 480 70T960 70T1440 70V0H0Z' fill='%236ea4ff' fill-opacity='.12'/%3E%3C/svg%3E") 0 0 / 1440px 96px repeat-x;
+  animation: home-waves 36s linear infinite; }
+@keyframes home-waves { to { background-position: 1440px 0, -1440px 0, 720px 0, -720px 0; } }
+@media (prefers-reduced-motion: reduce) { .page-index .home-news::before { animation: none; } }
+.page-index .news-head h2 { font-size: clamp(1.6rem, 2.6vw, 2.1rem); white-space: nowrap; }
+@media (max-width: 1100px) and (min-width: 861px) { .news-strip { grid-auto-columns: calc((100% - 3 * var(--gap)) / 4); } }
+
+.research-hub { border-block: 0; background: linear-gradient(180deg, #eef3fb, #f7f9fc); }
+.research-hub-head { display: grid; gap: 14px; margin-bottom: 22px; }
+.research-hub-head h2 { font-size: var(--s-2); margin: 0; }
+.focus-cards { list-style: none; padding: 0; margin: 0 0 clamp(40px, 6vw, 64px); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.fc { position: relative; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 0 0 24px; box-shadow: var(--shadow); }
+.fc h3 { font-size: 1.12rem; line-height: 1.3; margin: 0 0 8px; }
+.fc p { margin: 0; color: var(--muted); }
+.demos-label { font: 600 .8rem/1 "IBM Plex Mono", monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--pnu); margin: 0 0 20px; display: flex; align-items: center; gap: 12px; }
+.demos-label::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+
+.recruit-band { color: var(--hero-ink); position: relative; overflow: hidden; }
+.recruit-inner { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 24px 48px; padding-top: clamp(40px, 6vw, 64px); }
+.recruit-text { display: grid; gap: 14px; justify-items: start; padding-bottom: clamp(40px, 6vw, 64px); }
+.recruit-text .eyebrow { color: var(--hero-signal); }
+.recruit-text h2 { font-size: clamp(1.7rem, 3vw, 2.4rem); color: #fff; margin: 0; }
+.recruit-text p { font-size: 1.08rem; max-width: 52ch; margin: 0; color: var(--hero-muted); }
+/* heights: Rocky = --rh; Sanjini and the friends as in the hero (friends 1.5x their guidebook size) */
+.recruit-chars { --rh: clamp(110px, 14vw, 180px); display: flex; align-items: flex-end; gap: clamp(6px, 1vw, 14px); padding-bottom: 4px; }
+.recruit-chars img { display: block; width: auto; }
+.rc-sanjini { height: calc(var(--rh) / 1.294); } .rc-rocky { height: var(--rh); }
+.rc-daeny { height: calc(var(--rh) * .601 / 1.294 * 1.5); } .rc-tory { height: calc(var(--rh) * .373 / 1.294 * 1.5); } .rc-buddy { height: calc(var(--rh) * .287 / 1.294 * 1.5); }
+@media (max-width: 860px) { .focus-cards { grid-template-columns: minmax(0, 1fr); } .recruit-inner { grid-template-columns: minmax(0, 1fr); } .recruit-text { padding-bottom: 0; } .recruit-chars { --rh: 110px; justify-content: center; } }
+@media (max-width: 420px) { .recruit-chars { --rh: 92px; } }
+.page-index .home-news { padding-bottom: calc((clamp(56px, 8vw, 96px) + 24px) / 2); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .research-hub { background: linear-gradient(180deg, #0b182a, var(--bg)); } }
+:root[data-theme="dark"] .research-hub { background: linear-gradient(180deg, #0b182a, var(--bg)); }
+.page-index .home-feed { padding-top: calc(clamp(56px, 8vw, 96px) / 2); }
+
+/* focus card header: the topic drawn on navy (_includes/focus-art.html) */
+.fc h3, .fc p { padding-inline: 24px; }
+.fc-art { aspect-ratio: 360 / 150; margin-bottom: 18px; background: radial-gradient(90% 120% at 50% 0%, #2a5694, var(--hero-bg) 70%); }
+.fc-art svg { width: 100%; height: 100%; display: block; }
+
+/* recruiting band: a night sky; stars are drawn and twinkle on a canvas (main.js) */
+.recruit-band { background: radial-gradient(60% 90% at 80% 100%, #2a5694 0%, transparent 70%), linear-gradient(180deg, #0b1d3a 0%, var(--hero-bg) 70%, #1d3f70 100%); }
+.recruit-sky { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }

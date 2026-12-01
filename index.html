@@ -48,41 +48,19 @@ description: "Computer Vision & Signal Processing Lab (CVSP) at Pusan National U
   </div>
 </section>
 
-<section class="section" id="research" aria-labelledby="research-title">
-  <div class="wrap research-split">
-    <div class="research-main">
-      <header class="research-head">
-        <h2 id="research-title">Our research focuses on:</h2>
-        <a class="pill-btn" href="{{ '/publications' | relative_url }}">Explore Our Research <span aria-hidden="true">→</span></a>
-      </header>
-      {% if site.research_overview and site.research_overview != "" %}
-      <figure class="research-overview">
-        <a href="{{ site.research_overview | prepend: '/images/research/' | relative_url }}" aria-label="Open research overview at full size">
-          <img src="{{ site.research_overview | prepend: '/images/research/' | relative_url }}" alt="Overview of CVSP research topics">
-        </a>
-      </figure>
-      {% endif %}
-      <ul class="focus-list">
-        {% assign research = site.data.home.research %}{% for r in research %}
-        <li><strong>{{ r.title }}</strong> — {{ r.summary }}</li>
-        {% endfor %}
-      </ul>
-    </div>
-    <aside class="recruit-card" aria-labelledby="recruit-title">
-      <h2 id="recruit-title">We are recruiting</h2>
-      <p>{{ site.data.home.recruiting | default: site.recruiting }}</p>
-      <a class="pill-btn pill-outline" href="{{ '/join' | relative_url }}">Join Us!</a>
-    </aside>
-  </div>
-</section>
-
-{% if site.data.demos and site.data.demos.size > 0 %}
-<section class="section section-alt demos" id="demos" aria-labelledby="demos-title">
+<section class="section section-alt research-hub" id="research" aria-labelledby="research-title">
   <div class="wrap">
-    <header class="section-head">
-      <p class="eyebrow">Demos</p>
-      <h2 id="demos-title">Our Research</h2>
+    <header class="research-hub-head">
+      <p class="eyebrow">Research</p>
+      <h2 id="research-title">Our research focuses on:</h2>
     </header>
+    <ul class="focus-cards">
+      {% assign research = site.data.home.research %}{% for r in research %}
+      <li class="fc fc-{{ forloop.index }}">{% include focus-art.html i=forloop.index %}<h3>{{ r.title }}</h3><p>{{ r.summary }}</p></li>
+      {% endfor %}
+    </ul>
+    {% if site.data.demos and site.data.demos.size > 0 %}
+    <h3 class="demos-label" id="demos">Demos</h3>
     <div class="demo-grid">
       {% for d in site.data.demos %}
       <article class="demo{% if forloop.first %} demo-lead{% endif %}">
@@ -101,14 +79,27 @@ description: "Computer Vision & Signal Processing Lab (CVSP) at Pusan National U
       </article>
       {% endfor %}
     </div>
+    {% endif %}
   </div>
 </section>
-{% endif %}
 
 <section class="section home-feed" aria-label="Conferences, events and lab life">
   <div class="wrap feed-grid">
     {% include board-feed.html kind="gallery" cols=2 title="Conferences &amp; Events" all="/gallery#gallery" alltext="View all conferences &amp; events →" %}
     {% include board-feed.html kind="life" cols=2 title="LAB Life" all="/gallery#life" alltext="View all lab life →" %}
+  </div>
+</section>
+
+<section class="recruit-band" aria-labelledby="recruit-title">
+  <div class="wrap recruit-inner">
+    <div class="recruit-text">
+      <p class="eyebrow">Join the lab</p>
+      <h2 id="recruit-title">We are recruiting</h2>
+      <p>{{ site.data.home.recruiting | default: site.recruiting }}</p>
+      <a class="btn btn-primary" href="{{ '/join' | relative_url }}">Join Us!</a>
+    </div>
+    {% comment %} Sanjini & Friends, the official guidebook images, at the same relative sizes as in the hero {% endcomment %}
+    <div class="recruit-chars" aria-hidden="true">{% assign cs = "sanjini,rocky,daeny,tory,buddy" | split: "," %}{% for c in cs %}<img class="rc-{{ c }}" src="{{ '/images/logo/characters/' | append: c | append: '.png' | relative_url }}" alt="">{% endfor %}</div>
   </div>
 </section>
 

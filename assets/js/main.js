@@ -1051,13 +1051,80 @@ window.cvspReach = function (el, fn) {
     document.querySelectorAll(sel).forEach(function (el, i) { el.classList.add("rv", "rv-" + fx); el.style.setProperty("--rv-d", (step ? i * step : 0) + "ms"); });
   };
   add(".home-news .news-head", "up"); add(".home-news .news-strip", "up");
-  add("#research .research-head", "up"); add("#research .research-overview", "zoom");
-  add("#research .focus-list li", "up", 90); add("#research .recruit-card", "right");
-  add("#demos .section-head", "up");
-  document.querySelectorAll("#demos .demo").forEach(function (el, i) { el.classList.add("rv", i === 0 ? "rv-up" : (i % 2 ? "rv-left" : "rv-right")); });
+  add("#research .research-hub-head", "up");
+  add("#research .fc", "up", 90); add("#research .demos-label", "up");
+  add(".recruit-band .recruit-text", "left"); add(".recruit-band .recruit-chars", "right");
+  document.querySelectorAll("#research .demo").forEach(function (el, i) { el.classList.add("rv", i === 0 ? "rv-up" : (i % 2 ? "rv-left" : "rv-right")); });
   add(".home-feed .feed-block:first-child", "left"); add(".home-feed .feed-block:last-child", "right");
   var io = new IntersectionObserver(function (es) {
     es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("rv-on"); io.unobserve(e.target); } });
   }, { threshold: 0.15, rootMargin: "0px 0px -8% 0px" });
   document.querySelectorAll(".rv").forEach(function (el) { io.observe(el); });
+})();
+
+/* Recruiting band: a night sky. Small stars twinkle, a few bright ones have a soft cross of light,
+   and now and then a shooting star crosses. It only animates while the band is on screen; with "reduce motion" the sky stays still. */
+(function () {
+  var band = document.querySelector(".recruit-band");
+  if (!band) return;
+  var cv = document.createElement("canvas"); cv.className = "recruit-sky"; cv.setAttribute("aria-hidden", "true");
+  band.insertBefore(cv, band.firstChild);
+  var ctx = cv.getContext("2d"); if (!ctx) return;
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var W = 0, H = 0, dpr = 1, stars = [], shoot = null, nextShoot = 3, on = false, last = 0, T = 0;
+  var COLS = ["255,255,255", "214,236,255", "190,240,246", "255,236,200"];
+  var seed = 7, rnd = function () { seed = seed * 16807 % 2147483647; return (seed - 1) / 2147483646; };
+  var build = function () {
+    dpr = Math.min(window.devicePixelRatio || 1, 2); W = band.clientWidth; H = band.clientHeight;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    seed = 7; stars = [];
+    var n = Math.round(W * H / 1700);
+    for (var i = 0; i < n; i++) {
+      var big = rnd() < .035;
+      stars.push({ x: rnd() * W, y: Math.pow(rnd(), 1.35) * H, r: big ? 1.3 + rnd() * .9 : .35 + Math.pow(rnd(), 2) * 1.1, big: big,
+        c: COLS[rnd() < .7 ? 0 : 1 + Math.floor(rnd() * 3)], a: .35 + rnd() * .55, sp: .6 + rnd() * 2.2, ph: rnd() * 6.28 });
+    }
+  };
+  var draw = function () {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+    for (var i = 0; i < stars.length; i++) {
+      var s = stars[i], tw = reduce ? 1 : .55 + .45 * Math.sin(T * s.sp + s.ph), a = s.a * tw * (1 - .45 * s.y / H);
+      ctx.fillStyle = "rgba(" + s.c + "," + a.toFixed(3) + ")";
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.283); ctx.fill();
+      if (s.big) {   // soft glow and a small cross of light
+        var g = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, s.r * 6);
+        g.addColorStop(0, "rgba(" + s.c + "," + (a * .5).toFixed(3) + ")"); g.addColorStop(1, "rgba(" + s.c + ",0)");
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(s.x, s.y, s.r * 6, 0, 6.283); ctx.fill();
+        ctx.strokeStyle = "rgba(" + s.c + "," + (a * .55).toFixed(3) + ")"; ctx.lineWidth = .7;
+        var L = s.r * (5 + 3 * tw);
+        ctx.beginPath(); ctx.moveTo(s.x - L, s.y); ctx.lineTo(s.x + L, s.y); ctx.moveTo(s.x, s.y - L); ctx.lineTo(s.x, s.y + L); ctx.stroke();
+      }
+    }
+    if (shoot) {   // a shooting star: a bright head with a fading tail
+      var p = shoot.t / shoot.d, x = shoot.x + shoot.vx * shoot.t, y = shoot.y + shoot.vy * shoot.t, fade = Math.sin(Math.PI * Math.min(1, p));
+      var tl = ctx.createLinearGradient(x, y, x - shoot.vx * .18, y - shoot.vy * .18);
+      tl.addColorStop(0, "rgba(255,255,255," + (.9 * fade).toFixed(3) + ")"); tl.addColorStop(1, "rgba(190,240,246,0)");
+      ctx.strokeStyle = tl; ctx.lineWidth = 1.4; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - shoot.vx * .18, y - shoot.vy * .18); ctx.stroke();
+    }
+  };
+  var tick = function (now) {
+    if (!on) return;
+    var dt = Math.min(.05, (now - (last || now)) / 1000); last = now; T += dt;
+    nextShoot -= dt;
+    if (!shoot && nextShoot <= 0) {
+      var sp = 520 + rnd() * 260, ang = .35 + rnd() * .35;
+      shoot = { x: W * (.1 + rnd() * .6), y: H * rnd() * .3, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, t: 0, d: .9 + rnd() * .5 };
+      nextShoot = 5 + rnd() * 7;
+    }
+    if (shoot) { shoot.t += dt; if (shoot.t > shoot.d) shoot = null; }
+    draw(); requestAnimationFrame(tick);
+  };
+  build(); draw();
+  window.addEventListener("resize", function () { build(); draw(); });
+  if (reduce || !("IntersectionObserver" in window)) return;
+  new IntersectionObserver(function (es) {
+    var vis = es[0].isIntersecting;
+    if (vis && !on) { on = true; last = 0; requestAnimationFrame(tick); } else if (!vis) on = false;
+  }).observe(band);
 })();
