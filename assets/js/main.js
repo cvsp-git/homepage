@@ -888,9 +888,10 @@ window.cvspReach = function (el, fn) {
   try { gl = cv.getContext("webgl", { premultipliedAlpha: true, alpha: true, antialias: false }); } catch (e) { gl = null; }
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var base = box.getAttribute("data-src");
-  // Sanjini first, then the friends from tallest to smallest; s = height from the guidebook line-up (p.11), Rocky = 1
-  var ROW = [{ k: "sanjini", s: 1 / 1.294, name: "Sanjini" }, { k: "rocky", s: 1, name: "Rocky" }, { k: "daeny", s: .601 / 1.294, name: "Daeny" },
-             { k: "tory", s: .373 / 1.294, name: "Tory" }, { k: "buddy", s: .287 / 1.294, name: "Buddy" }];
+  // Sanjini first, then the friends from tallest to smallest; s = height from the guidebook line-up (p.11), Rocky = 1;
+  // big: the small friends right of the title are shown 1.5x (asked for, 2026-12-01), keeping their order of size
+  var ROW = [{ k: "sanjini", s: 1 / 1.294, name: "Sanjini" }, { k: "rocky", s: 1, name: "Rocky" }, { k: "daeny", s: .601 / 1.294, big: 1.5, name: "Daeny" },
+             { k: "tory", s: .373 / 1.294, big: 1.5, name: "Tory" }, { k: "buddy", s: .287 / 1.294, big: 1.5, name: "Buddy" }];
   var W = 0, H = 0, dpr = 1, chars = [], total = 0, offX = 0, offY = 0;
   var ease = function (t) { return t < 0 ? 0 : t > 1 ? 1 : 1 - Math.pow(1 - t, 3); };
   ROW.forEach(function (R) {
@@ -903,7 +904,7 @@ window.cvspReach = function (el, fn) {
         sx: 0, sy: 0, dl: 0, jx: Math.random(), jy: Math.random(), ph: Math.random() * 6.28, sp: .6 + Math.random() * 1.4, dr: Math.random() * 6.28,
         r0: .6 + Math.random() * 1.3, hi: Math.random() < .12 });
     }
-    var ch = { k: R.k, s: R.s, el: el, pts: pts, ar: D.ar, state: "in", t: reduce ? 9 : 0 };
+    var ch = { k: R.k, s: R.s, big: R.big, el: el, pts: pts, ar: D.ar, state: "in", t: reduce ? 9 : 0 };
     total += pts.length;
     el.addEventListener("click", function () { toggle(ch); });
     chars.push(ch);
@@ -934,15 +935,15 @@ window.cvspReach = function (el, fn) {
     var tr = rg.getBoundingClientRect(), tL = tr.left - bb.left, tR = tr.right - bb.left;
     var left = chars.filter(function (c) { return c.k === "sanjini" || c.k === "rocky"; }), right = chars.filter(function (c) { return left.indexOf(c) < 0; });
     var hR = Math.min(Math.max(110, Math.min(190, window.innerHeight * .17)), W * .14)   /* = --char-h in main.css */, gap = Math.max(10, hR * .1), side = Math.max(28, hR * .25), edge = 16;
-    var wid = function (g) { return g.reduce(function (a, c) { return a + c.s * hR * c.ar; }, 0) + gap * (g.length - 1); };
+    var wid = function (g) { return g.reduce(function (a, c) { return a + c.s * hR * (c.big || 1) * c.ar; }, 0) + gap * (g.length - 1); };
     var k = Math.min(1, (tL - side - edge) / wid(left), (W - tR - side - edge) / wid(right));
     if (W >= 760 && k >= .6) {
       // Sanjini & Rocky stand left of the lab name, Daeny, Tory & Buddy right of it, all on one floor line
       var x = tL - side - wid(left) * k;
       hR *= k; gap *= k;
       // the tallest pokes up beside the eyebrow (see --chars-extra in main.css)
-      box.style.minHeight = Math.round(hR * .72 + 10) + "px"; H = box.clientHeight;
-      chars.forEach(function (c) { c.h = c.s * hR; c.w = c.h * c.ar; });
+      box.style.minHeight = Math.round(hR * .64) + "px"; H = box.clientHeight;
+      chars.forEach(function (c) { c.h = c.s * hR * (c.big || 1); c.w = c.h * c.ar; });
       left.forEach(function (c) { place(c, x, H - 6 - c.h); x += c.w + gap; });
       x = tR + side;
       right.forEach(function (c) { place(c, x, H - 6 - c.h); x += c.w + gap; });

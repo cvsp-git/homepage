@@ -751,10 +751,10 @@ ol.values { list-style: none; padding: 0; margin: 0; counter-reset: v; }
    The row runs the full width of the screen; main.js places the characters and sets its height. */
 .has-slides .hero-inner { position: relative; }
 .hero.has-slides { --mascot-room: clamp(14px, 2.5vh, 28px);
-  /* characters beside the lab name: --char-h = Rocky's height; they stand 72% in the title row and reach up next to the eyebrow,
+  /* characters beside the lab name: --char-h = Rocky's height; they stand 64% in the title row and reach up next to the eyebrow,
      and the photos give up the rest so the whole hero still fits one screen */
-  --char-h: clamp(110px, 17vh, 190px); --chars-extra: calc(var(--char-h) * .72 - 38px); }
-.hero-chars { position: relative; width: 100vw; justify-self: start; margin-left: calc(50% - 50vw);  /* full-bleed (start-aligned, or the grid's centring shifts it) */ display: grid; place-items: center; pointer-events: auto; }
+  --char-h: clamp(110px, 17vh, 190px); --chars-extra: calc(var(--char-h) * .64 - 38px); }
+.hero-chars { position: relative; width: 100vw; justify-self: start; margin-left: calc(50% - 50vw);  /* full-bleed (start-aligned, or the grid's centring shifts it) */ display: grid; place-items: end center;  /* title on the floor line, right above the lede */ pointer-events: auto; }
 .hero-chars .hero-title { position: relative; z-index: 3; margin: 0; padding-inline: 16px; text-align: center; }
 .hero-chars canvas { position: absolute; top: -28px; left: 0; width: 100%; height: calc(100% + 28px); pointer-events: none; z-index: 2; }
 .hero-chars img { position: absolute; opacity: 0; cursor: pointer; user-select: none; -webkit-user-drag: none; z-index: 1; }
