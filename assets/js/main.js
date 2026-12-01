@@ -876,10 +876,10 @@ window.cvspReach = function (el, fn) {
   go(0);
 })();
 
-/* Home hero: Sanjini & Friends above the photos.
+/* Home hero: Sanjini & Rocky left of the lab name, Daeny, Tory & Buddy right of it (one row above it on phones).
    At rest they are the official guidebook images, unchanged (images/logo/characters/).
    Each character is also fitted with 2D gaussians (assets/js/characters-2d-data.js, tools/train_2d_gaussians.py):
-   on load the gaussians twinkle over the band, fly home, take the character's shape, and the official image fades in.
+   on load the gaussians twinkle around them, fly home, take the character's shape, and the official image fades in.
    Click a character: it bursts into twinkling gaussians; click it (or the empty band) again: it gathers back. */
 (function () {
   var box = document.querySelector("[data-hero-chars]"), DATA = window.CVSP_CHARS2D;
@@ -903,7 +903,7 @@ window.cvspReach = function (el, fn) {
         sx: 0, sy: 0, dl: 0, jx: Math.random(), jy: Math.random(), ph: Math.random() * 6.28, sp: .6 + Math.random() * 1.4, dr: Math.random() * 6.28,
         r0: .6 + Math.random() * 1.3, hi: Math.random() < .12 });
     }
-    var ch = { s: R.s, el: el, pts: pts, ar: D.ar, state: "in", t: reduce ? 9 : 0 };
+    var ch = { k: R.k, s: R.s, el: el, pts: pts, ar: D.ar, state: "in", t: reduce ? 9 : 0 };
     total += pts.length;
     el.addEventListener("click", function () { toggle(ch); });
     chars.push(ch);
@@ -917,22 +917,47 @@ window.cvspReach = function (el, fn) {
       // never below the band: what would land on the photos is folded back up (and drifts upward)
       var dy = Math.sin(a) * r * .55, floor = H - 8 - cy;
       if (dy > floor) dy = floor - (dy - floor) * .6;
-      p.sx = cx + Math.cos(a) * r; p.sy = Math.max(-40, cy + dy); p.ox = Math.cos(a); p.oy = -Math.abs(Math.sin(a)) * .55;
+      p.sx = cx + Math.cos(a) * r; p.sy = Math.max(-12, cy + dy);   // and not past the top of the canvas (28px above the box) p.ox = Math.cos(a); p.oy = -Math.abs(Math.sin(a)) * .55;
     });
   };
+  var title = box.querySelector(".hero-title");
+  var place = function (c, x, y) {
+    c.x = x; c.y = y;
+    c.el.style.left = c.x + "px"; c.el.style.top = c.y + "px"; c.el.style.width = c.w + "px"; c.el.style.height = c.h + "px";
+  };
   var layout = function () {
-    dpr = Math.min(window.devicePixelRatio || 1, 2); W = box.clientWidth; H = box.clientHeight;
-    // the canvas reaches past the band (over the photos and the sides) so the burst is not cut off
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    box.style.minHeight = ""; box.style.paddingTop = "";
+    W = box.clientWidth;
+    // where the lab name's text actually is (the h1 spans the whole width)
+    var bb = box.getBoundingClientRect(), rg = document.createRange(); rg.selectNodeContents(title);
+    var tr = rg.getBoundingClientRect(), tL = tr.left - bb.left, tR = tr.right - bb.left;
+    var left = chars.filter(function (c) { return c.k === "sanjini" || c.k === "rocky"; }), right = chars.filter(function (c) { return left.indexOf(c) < 0; });
+    var hR = Math.max(120, Math.min(210, W * .14)), gap = Math.max(10, hR * .1), side = Math.max(28, hR * .25), edge = 16;
+    var wid = function (g) { return g.reduce(function (a, c) { return a + c.s * hR * c.ar; }, 0) + gap * (g.length - 1); };
+    var k = Math.min(1, (tL - side - edge) / wid(left), (W - tR - side - edge) / wid(right));
+    if (W >= 760 && k >= .6) {
+      // Sanjini & Rocky stand left of the lab name, Daeny, Tory & Buddy right of it, all on one floor line
+      var x = tL - side - wid(left) * k;
+      hR *= k; gap *= k;
+      box.style.minHeight = Math.round(hR + 12) + "px"; H = box.clientHeight;
+      chars.forEach(function (c) { c.h = c.s * hR; c.w = c.h * c.ar; });
+      left.forEach(function (c) { place(c, x, H - 6 - c.h); x += c.w + gap; });
+      x = tR + side;
+      right.forEach(function (c) { place(c, x, H - 6 - c.h); x += c.w + gap; });
+    } else {
+      // phones and narrow windows: everyone in one row above the lab name
+      var rowH = Math.max(84, Math.min(130, W * .28)), hMax = (rowH - 8) * .96, g2 = Math.min(W * .04, 24);
+      box.style.paddingTop = rowH + "px";
+      var tot = chars.reduce(function (a, c) { return a + c.s * hMax * c.ar; }, 0) + g2 * (chars.length - 1), kk = Math.min(1, (W - 2 * edge) / tot);
+      var x2 = (W - tot * kk) / 2;
+      chars.forEach(function (c) { c.h = c.s * hMax * kk; c.w = c.h * c.ar; place(c, x2, rowH - 4 - c.h); x2 += c.w + g2 * kk; });
+      H = rowH;   // the burst stays in the row band, off the title
+    }
+    // the canvas reaches past the box (above it and to the sides) so the burst is not cut off
     offX = -cv.offsetLeft; offY = -cv.offsetTop;
     cv.width = Math.round(cv.clientWidth * dpr); cv.height = Math.round(cv.clientHeight * dpr); if (gl) gl.viewport(0, 0, cv.width, cv.height);
-    var hMax = (H - 8) * .96, gap = Math.min(W * .04, 40);
-    var tot = chars.reduce(function (a, c) { return a + c.s * hMax * c.ar; }, 0) + gap * (chars.length - 1), k = Math.min(1, (W * .94) / tot);
-    var x = (W - tot * k) / 2;
-    chars.forEach(function (c) {
-      c.h = c.s * hMax * k; c.w = c.h * c.ar; c.x = x; c.y = H - 6 - c.h; x += c.w + gap * k;
-      c.el.style.left = c.x + "px"; c.el.style.width = c.w + "px"; c.el.style.height = c.h + "px";
-      if (c.state === "out") spots(c);
-    });
+    chars.forEach(function (c) { if (c.state === "out") spots(c); });
   };
   var toggle = function (c) {
     if (c.state === "in" && c.t < 2) return;
@@ -954,6 +979,7 @@ window.cvspReach = function (el, fn) {
   };
   layout(); chars.forEach(cloud);
   window.addEventListener("resize", layout);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);   // the title width changes once the web font is in
   if (!gl) { chars.forEach(function (c) { c.el.style.opacity = 1; c.el.classList.add("float"); }); return; }   // no WebGL: just the images
   // one quad per gaussian: corner in sigma units, two axis vectors in pixels
   var VS = "attribute vec2 aC;attribute vec2 aP;attribute vec4 aAx;attribute vec4 aCol;attribute float aG;uniform vec2 uR;varying vec2 vUV;varying vec4 vCol;varying float vG;" +
