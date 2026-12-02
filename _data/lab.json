@@ -69,6 +69,14 @@
  ],
  "courses": [
   {
+   "term": "2026 Fall",
+   "list": [
+    "EE3100591 Circuit Theory (I)",
+    "EE2600029 Signals and Systems",
+    "ED6400463 Computer Vision"
+   ]
+  },
+  {
    "term": "2026 Spring",
    "list": [
     "EE1500570 Engineering Linear Algebra",
