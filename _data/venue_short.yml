@@ -1,0 +1,13 @@
+# Short venue names shown on publication cards when the Notion venue line has no "(ABBR)".
+# Key = the venue text before the first comma, exactly as in Notion. Hand-edited (not synced).
+"IEEE Signal Processing Letters": IEEE SPL
+"IEEE Transactions on Circuits and Systems for Video Technology": IEEE TCSVT
+"IEEE Journal of Biomedical and Health Informatics": IEEE JBHI
+"IEEE Access": IEEE Access
+"Journal of the Society for Information Display": JSID
+"Signal Processing: Image Communication": SPIC
+"IEIE Transactions on Smart Processing & Computing": IEIE SPC
+"ETRI Journal": ETRI Journal
+"Neurocomputing": Neurocomputing
+"Cancers": Cancers
+"SYMMETRY-BASEL": Symmetry

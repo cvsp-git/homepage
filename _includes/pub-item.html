@@ -4,7 +4,7 @@
   {%- assign fig = nil -%}
   {%- if p.figure -%}{%- assign fig = "/images/publications/" | append: include.figdir | append: "/" | append: p.figure -%}
   {%- endif -%}
-  {%- assign vhead = p.venue | split: "," | first | split: " 제" | first -%}{%- assign vpar = "" -%}{%- assign vpre = p.venue | split: ")" | first -%}{%- if vpre contains "(" -%}{%- assign vpar = vpre | split: "(" | last -%}{%- if vpar contains "Invited" or vpar contains "상" -%}{%- assign vpar = "" -%}{%- endif -%}{%- endif -%}{%- if vpar != "" -%}{%- assign vshort = vpar -%}{%- elsif p.type == "journal" -%}{%- assign vshort = "Journal" -%}{%- else -%}{%- assign vshort = "Conference" -%}{%- endif -%}
+  {%- assign vhead = p.venue | split: "," | first | split: " 제" | first -%}{%- assign vpar = "" -%}{%- assign vpre = p.venue | split: ")" | first -%}{%- if vpre contains "(" -%}{%- assign vpar = vpre | split: "(" | last -%}{%- if vpar contains "Invited" or vpar contains "상" -%}{%- assign vpar = "" -%}{%- endif -%}{%- endif -%}{%- if vpar != "" -%}{%- assign vshort = vpar -%}{%- elsif site.data.venue_short[vhead] -%}{%- assign vshort = site.data.venue_short[vhead] -%}{%- assign vpar = vshort -%}{%- elsif include.figdir == "domestic" and vhead != "" -%}{%- assign vshort = vhead -%}{%- elsif p.type == "journal" -%}{%- assign vshort = "Journal" -%}{%- else -%}{%- assign vshort = "Conference" -%}{%- endif -%}
   {%- assign flink = p.project | default: p.paper -%}
   {% if flink %}<a class="pub-fig{% unless fig %} is-empty{% endunless %}" href="{{ flink }}" tabindex="-1">{% else %}<div class="pub-fig{% unless fig %} is-empty{% endunless %}">{% endif %}
     <span class="pub-id mono">{{ p.id }}</span>
