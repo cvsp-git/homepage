@@ -1,5 +1,21 @@
 [
  {
+  "id": "C57",
+  "type": "conference",
+  "year": 2027,
+  "title": "Sparse-View Dynamic Scene Reconstruction with Gaussian Splatting",
+  "venue": "International Conference on Electronics, Information, and Communication (ICEIC), Nov. 2027",
+  "authors": [
+   "Jihoon Choi*",
+   "Kyeongbo Kong†"
+  ],
+  "tags": [
+   "Multi-Modality",
+   "Vision-Language Model"
+  ],
+  "figure": "C57.mp4"
+ },
+ {
   "id": "J33",
   "type": "journal",
   "year": 2026,
@@ -167,22 +183,6 @@
   ],
   "note": "IF: 11.1, JCR 2.7%",
   "figure": "J25.jpg"
- },
- {
-  "id": "C57",
-  "type": "conference",
-  "year": 2026,
-  "title": "Sparse-View Dynamic Scene Reconstruction with Gaussian Splatting",
-  "venue": "International Conference on Electronics, Information, and Communication (ICEIC), Nov. 2027",
-  "authors": [
-   "Jihoon Choi*",
-   "Kyeongbo Kong†"
-  ],
-  "tags": [
-   "Multi-Modality",
-   "Vision-Language Model"
-  ],
-  "figure": "C57.mp4"
  },
  {
   "id": "C56",
