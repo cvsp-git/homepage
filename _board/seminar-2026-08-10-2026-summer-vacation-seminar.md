@@ -104,8 +104,8 @@ notion_id: 3b8abcc9-0e34-801c-b86a-feba3cb71d84
 
 주제: Optimizing Texts for an Open-Vocabulary: From Iterative LLM Feedback to Vocabulary-Aware Fine-Tuning
 
-1. [LLMs can see and hear without any training \[ICML 2025\]](https://arxiv.org/pdf/2501.18096)
-2. [Vocabulary Scaling Law: Tuning Open-vocabulary Predictors for Their Openness \[CVPR 2026\]](https://openaccess.thecvf.com/content/CVPR2026/papers/Chen_Vocabulary_Scaling_Law_Tuning_Open-vocabulary_Predictors_for_Their_Openness_CVPR_2026_paper.pdf)
+1. [LLMs can see and hear without any training](https://arxiv.org/pdf/2501.18096) \[ICML 2025\]
+2. [Vocabulary Scaling Law: Tuning Open-vocabulary Predictors for Their Openness](https://openaccess.thecvf.com/content/CVPR2026/papers/Chen_Vocabulary_Scaling_Law_Tuning_Open-vocabulary_Predictors_for_Their_Openness_CVPR_2026_paper.pdf) \[CVPR 2026\]
 
 발표자: [김준수](/members/junsu/)
 
