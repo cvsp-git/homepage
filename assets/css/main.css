@@ -321,7 +321,8 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .pub-body { padding: 18px 22px; display: flex; flex-direction: column; flex: 1; min-width: 0; }
 .pub-kicker { display: flex; justify-content: space-between; gap: 8px; font-size: .92rem; letter-spacing: .06em; text-transform: uppercase; color: var(--signal); margin-bottom: 8px; }
 .pub[data-type="journal"] .pub-kicker { color: var(--pnu); }
-.pub-kicker span:last-child { color: var(--muted); }
+.pub-kicker .pub-yr { color: var(--muted); }
+.pub-kicker .pub-vs, .pub[data-type="journal"] .pub-kicker .pub-vs { color: var(--pnu); }
 .pub-body .pub-title { font-size: 1.05rem; }
 .pub-body .pub-venue { font-size: .9rem; color: var(--muted); }
 .pub-body .pub-meta { margin-top: auto; padding-top: 14px; }
@@ -517,7 +518,19 @@ ol.values { list-style: none; padding: 0; margin: 0; counter-reset: v; }
 .pub-fig-ph b.is-long { font-size: 1.1rem; font-weight: 600; line-height: 1.25; }
 
 /* publications: image left, text right */
-.pub-kicker { justify-content: flex-start; gap: 12px; }
+.pub-kicker { justify-content: flex-start; align-items: center; gap: 12px; }
+/* type label so Conference and Journal papers are easy to tell apart in the mixed "All" list:
+   a short bar in front of the label, in the same colour as the C/J number tag on the figure */
+.pub-type { display: inline-flex; align-items: center; gap: 8px; font: 700 .72rem/1 var(--f-body); letter-spacing: .1em; color: var(--ink); }
+.pub-type::before { content: ""; width: 4px; height: 14px; border-radius: 2px; background: #cbdcfa; }
+.pub[data-type="journal"] .pub-type::before { background: #c6ebe6; }
+.pub[data-type="conference"] .pub-fig .pub-id { background: #cbdcfa; color: #0b1a2e; }
+.pub[data-type="journal"] .pub-fig .pub-id { background: #c6ebe6; color: #0b1a2e; }
+/* bigger filter buttons */
+.seg button { font-size: 1rem; padding: 12px 20px; }
+.seg .mono { font-size: .8rem; }
+.chips { gap: 8px; }
+.chip { font-size: 1rem; font-weight: 600; padding: 12px 20px; }
 .pub-body .pub-meta { margin-top: 0; padding-top: 12px; }
 @media (max-width: 720px) {
   .pub-fig { flex-basis: 128px; min-height: 96px; }
