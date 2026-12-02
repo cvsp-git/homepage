@@ -78,5 +78,7 @@
  "mitigatingvisualhallucinationsforreliablemultimodalagents": "C45.jpg",
  "generating3dgaussianmotionfieldsfordynamicscenevideofromsingleimage": "C35.jpg",
  "videoconditionedhyperparameterpredictionforaudiovisualeventlocalization": "C40.jpg",
- "anempiricalstudyofattentionanddiversityforadaptivevisualtokenpruninginmultimodalreasoningmodels": "C34.jpg"
+ "anempiricalstudyofattentionanddiversityforadaptivevisualtokenpruninginmultimodalreasoningmodels": "C34.jpg",
+ "timeconsistentdepthestimationfor2dto3dconversionsystemusingcolorhistogramandvariancemap": "C1.jpg",
+ "histogrambasednoniterativeglobalmotionestimation": "C2.jpg"
 }

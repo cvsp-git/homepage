@@ -1713,7 +1713,8 @@
   "tags": [
    "Computer Vision",
    "Motion Estimation"
-  ]
+  ],
+  "figure": "C2.jpg"
  },
  {
   "id": "C1",
@@ -1729,6 +1730,7 @@
   "tags": [
    "Computer Vision",
    "Depth Estimation"
-  ]
+  ],
+  "figure": "C1.jpg"
  }
 ]
