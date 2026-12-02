@@ -902,7 +902,7 @@ window.cvspReach = function (el, fn) {
       var o = i * 9;
       pts.push({ u: g[o], v: g[o + 1], ax: g[o + 2], ay: g[o + 3], th: g[o + 4], r: g[o + 5] / 255, g: g[o + 6] / 255, b: g[o + 7] / 255, op: g[o + 8],
         sx: 0, sy: 0, dl: 0, jx: Math.random(), jy: Math.random(), ph: Math.random() * 6.28, sp: .6 + Math.random() * 1.4, dr: Math.random() * 6.28,
-        r0: .6 + Math.random() * 1.3, hi: Math.random() < .12 });
+        r0: .6 + Math.random() * 1.3, hi: Math.random() < .12, el: 1.4 + Math.random() * 1.4, es: (Math.random() - .5) * .5 });
     }
     var ch = { k: R.k, s: R.s, big: R.big, el: el, pts: pts, ar: D.ar, state: "in", t: reduce ? 9 : 0 };
     total += pts.length;
@@ -1020,7 +1020,9 @@ window.cvspReach = function (el, fn) {
         var drift = c.state === "out" ? Math.min(c.t, 12) * 2.2 : 0;   // keeps spreading out slowly, like smoke
         var bx = p.sx + (p.ox || 0) * drift + Math.sin(T * .35 + p.dr * 7) * 10 * gw, by = p.sy + (p.oy || 0) * drift + Math.cos(T * .3 + p.ph * 5) * 6 * gw;
         var x = bx + (tx - bx) * k, y = by + (ty - by) * k, w2 = k * k;
-        var ax = p.ax * c.h * w2 + p.r0 * (1 - w2), ay = p.ay * c.h * w2 + p.r0 * (1 - w2), cs = Math.cos(p.th), sn = Math.sin(p.th);
+        // scattered, each one stays a stretched 2D gaussian (an ellipse) that turns slowly, not a round dot
+        var sa = p.r0 * Math.sqrt(p.el) * 1.5, sb = p.r0 / Math.sqrt(p.el) * 1.5, th = p.th + gw * (T * p.es + p.dr);
+        var ax = p.ax * c.h * w2 + sa * (1 - w2), ay = p.ay * c.h * w2 + sb * (1 - w2), cs = Math.cos(th), sn = Math.sin(th);
         var tw = .5 + .5 * Math.sin(T * p.sp * 2.2 + p.ph), so = p.hi ? .25 + .6 * tw * tw : .12 + .16 * tw;
         var op = (p.op * w2 + so * (1 - w2)) * fade, glow = gw * (p.hi ? 1 : .35);
         for (var q = 0; q < 6; q++) {
