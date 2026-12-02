@@ -4,11 +4,11 @@
   {%- assign fig = nil -%}
   {%- if p.figure -%}{%- assign fig = "/images/publications/" | append: include.figdir | append: "/" | append: p.figure -%}
   {%- endif -%}
-  {%- if p.venue contains "(" -%}{%- assign vshort = p.venue | split: "(" | last | split: ")" | first -%}{%- elsif p.type == "journal" -%}{%- assign vshort = "Journal" -%}{%- else -%}{%- assign vshort = "Conference" -%}{%- endif -%}
+  {%- assign vhead = p.venue | split: "," | first | split: " 제" | first -%}{%- assign vpar = "" -%}{%- assign vpre = p.venue | split: ")" | first -%}{%- if vpre contains "(" -%}{%- assign vpar = vpre | split: "(" | last -%}{%- if vpar contains "Invited" or vpar contains "상" -%}{%- assign vpar = "" -%}{%- endif -%}{%- endif -%}{%- if vpar != "" -%}{%- assign vshort = vpar -%}{%- elsif p.type == "journal" -%}{%- assign vshort = "Journal" -%}{%- else -%}{%- assign vshort = "Conference" -%}{%- endif -%}
   {%- assign flink = p.project | default: p.paper -%}
   {% if flink %}<a class="pub-fig{% unless fig %} is-empty{% endunless %}" href="{{ flink }}" tabindex="-1">{% else %}<div class="pub-fig{% unless fig %} is-empty{% endunless %}">{% endif %}
     <span class="pub-id mono">{{ p.id }}</span>
-    {% if fig %}{% if fig contains ".mp4" %}<video src="{{ fig | relative_url }}" autoplay loop muted playsinline preload="metadata" aria-label="{{ p.title | escape }} video"></video>{% else %}<img src="{{ fig | relative_url }}" alt="{{ p.title | escape }} figure" loading="lazy" decoding="async">{% endif %}{% else %}{%- assign pname = "" -%}{%- if p.title contains ":" -%}{%- assign pname = p.title | split: ":" | first -%}{%- endif -%}<span class="pub-fig-ph">{% if pname != "" and pname.size < 28 %}<b>{{ pname }}</b>{% else %}{%- if p.venue contains "(" -%}{%- assign vph = vshort -%}{%- else -%}{%- assign vph = p.venue | split: "," | first -%}{%- endif -%}<b{% if vph.size > 14 %} class="is-long"{% endif %}>{{ vph }}</b>{% endif %}</span>{% endif %}
+    {% if fig %}{% if fig contains ".mp4" %}<video src="{{ fig | relative_url }}" autoplay loop muted playsinline preload="metadata" aria-label="{{ p.title | escape }} video"></video>{% else %}<img src="{{ fig | relative_url }}" alt="{{ p.title | escape }} figure" loading="lazy" decoding="async">{% endif %}{% else %}<span class="pub-fig-ph">{%- if vpar != "" -%}{%- assign vph = vshort -%}{%- else -%}{%- assign vph = vhead -%}{%- endif -%}<b{% if vph.size > 14 %} class="is-long"{% endif %}>{{ vph }}</b></span>{% endif %}
   {% if flink %}</a>{% else %}</div>{% endif %}
   <div class="pub-body">
     <p class="pub-kicker mono"><span>{{ vshort }}</span><span>{{ p.year }}</span></p>
