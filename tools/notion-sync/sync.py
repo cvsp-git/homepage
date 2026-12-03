@@ -422,7 +422,8 @@ def write_json(path, data):
 def sync_publications():
     import pubs
     figs = json.load(open(os.path.join(ROOT, "tools/notion-sync/pub_figures.json")))
-    norm = lambda t: re.sub(r"[^0-9a-z가-힣]", "", t.lower())
+    import unicodedata   # NFKC so "C²" and "C2" give the same key
+    norm = lambda t: re.sub(r"[^0-9a-z가-힣]", "", unicodedata.normalize("NFKC", t).lower())
     for name, pid in PUB_PAGES.items():
         rm = load_full(pid, {"international": "intl", "domestic": "domestic"}[name])
         if rm is None: continue
