@@ -4,10 +4,13 @@
   "type": "conference",
   "year": 2027,
   "title": "c2: Content-aware token compression for Efficient Video LLMs",
-  "venue": "International Conference on Electronics, Information, and Communication (ICEIC), Nov. 2027",
+  "venue": "Association for the Advancement of Artificial Intelligence (AAAI), Feb. 2027",
   "authors": [
-   "Jihoon Choi*",
-   "Kyeongbo Kong†"
+   "Joonsik Nam",
+   "Hyunbin_Kim",
+   "Hyunwoo Yu",
+   "Kyeongbo Kong",
+   "and Suk-Ju Kang"
   ]
  },
  {
