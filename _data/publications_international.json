@@ -1,5 +1,16 @@
 [
  {
+  "id": "C58",
+  "type": "conference",
+  "year": 2027,
+  "title": "c2: Content-aware token compression for Efficient Video LLMs",
+  "venue": "International Conference on Electronics, Information, and Communication (ICEIC), Nov. 2027",
+  "authors": [
+   "Jihoon Choi*",
+   "Kyeongbo Kong†"
+  ]
+ },
+ {
   "id": "C57",
   "type": "conference",
   "year": 2027,
@@ -8,10 +19,6 @@
   "authors": [
    "Jihoon Choi*",
    "Kyeongbo Kong†"
-  ],
-  "tags": [
-   "Multi-Modality",
-   "Vision-Language Model"
   ],
   "figure": "C57.mp4"
  },
