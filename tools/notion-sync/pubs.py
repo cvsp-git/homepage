@@ -55,7 +55,8 @@ class Flat:
 def split_authors(s):
     s = re.sub(r"\s+", " ", s).strip().rstrip(".")
     parts = re.split(r",\s*|\s+and\s+", s)
-    return [p.strip() for p in parts if p.strip()]
+    parts = [re.sub(r"^and\s+", "", p.strip()) for p in parts]   # "A, B, and C"
+    return [p for p in parts if p]
 
 
 def parse(rm, page_id, kind):
