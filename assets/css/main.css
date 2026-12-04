@@ -640,7 +640,9 @@ ol.values { list-style: none; padding: 0; margin: 0; counter-reset: v; }
 .board-table { overflow-x: auto; }
 .board-table table { border-collapse: collapse; width: 100%; font-size: .92rem; }
 .board-table td { border: 1px solid var(--line, #e5e5e5); padding: 6px 10px; vertical-align: top; }
-.board-body code { font-size: .85em; padding: 1px 6px; border-radius: 6px; background: var(--surface, #f4f4f4); }
+.board-body code { font-size: .85em; padding: 2px 6px; border-radius: 4px; background: rgba(135, 131, 120, .15); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .board-body code { background: rgba(255, 255, 255, .08); } }
+:root[data-theme="dark"] .board-body code { background: rgba(255, 255, 255, .08); }
 .member-body .callout .board-fig img { max-width: 220px; border-radius: 12px; }
 .m-name a, .pi-body h3 a { color: inherit; text-decoration: none; }
 .m-name a:hover, .pi-body h3 a:hover { text-decoration: underline; }
@@ -653,6 +655,7 @@ ol.values { list-style: none; padding: 0; margin: 0; counter-reset: v; }
 [class*="_background"] { padding: 0 3px; border-radius: 4px; }
 .nc-gray_background{background:rgba(120,119,116,.18)} .nc-brown_background{background:rgba(159,107,83,.18)} .nc-orange_background{background:rgba(217,115,13,.18)} .nc-yellow_background{background:rgba(203,145,47,.2)} .nc-green_background{background:rgba(68,131,97,.18)} .nc-blue_background{background:rgba(51,126,169,.18)} .nc-purple_background{background:rgba(144,101,176,.18)} .nc-pink_background{background:rgba(193,76,138,.18)} .nc-red_background{background:rgba(212,76,71,.18)}
 .board-body a code { color: var(--nc-blue); }
+.board-body [class*="nc-"] a code, .board-body a[class*="nc-"] code, .board-body a code[class*="nc-"] { color: inherit; }   /* keep the Notion text colour (pink, brown ...) */
 
 /* year buttons: land the year title below the sticky header + filter bar */
 .pub-year { scroll-margin-top: calc(68px + var(--pubbar, 96px) + 12px); }
