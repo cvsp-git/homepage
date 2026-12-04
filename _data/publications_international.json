@@ -6,11 +6,11 @@
   "title": "C²: Content-aware token compression for Efficient Video LLMs",
   "venue": "Association for the Advancement of Artificial Intelligence (AAAI), Feb. 2027",
   "authors": [
-   "Joonsik Nam",
+   "Joonsik Nam*",
    "Hyunbin_Kim",
    "Hyunwoo Yu",
-   "Kyeongbo Kong",
-   "Suk-Ju Kang"
+   "Kyeongbo Kong†",
+   "Suk-Ju Kang†"
   ],
   "figure": "C58.jpg"
  },
