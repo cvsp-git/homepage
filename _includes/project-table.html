@@ -1,0 +1,16 @@
+{%- comment -%} Completed 과제 표. rows: 보여줄 과제 목록 {%- endcomment -%}
+    <div class="table-scroll">
+      <table class="pj-table">
+        <thead><tr><th scope="col" class="pj-th-img"><span class="sr">Image</span></th><th scope="col">Period</th><th scope="col">Project</th><th scope="col">Funder</th></tr></thead>
+        <tbody>
+          {% for pj in include.rows %}
+          <tr>
+            <td class="pj-thumb">{% if pj.image %}<img src="{{ '/images/projects/' | append: pj.image | relative_url }}" alt="" loading="lazy" decoding="async">{% endif %}</td>
+            <td class="mono nowrap">{{ pj.start }} – {{ pj.end }}</td>
+            <td>{{ pj.title }}{% if pj.note %} <span class="badge badge-award">{{ pj.note }}</span>{% endif %}</td>
+            <td class="nowrap">{{ pj.funder }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>

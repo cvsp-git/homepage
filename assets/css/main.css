@@ -879,3 +879,5 @@ ol.values { list-style: none; padding: 0; margin: 0; counter-reset: v; }
 .page-index .home-feed::after { right: -90px; bottom: -70px; background-image: url("../../images/home/bg-gaussians-3.svg"); }
 @media (max-width: 760px) { .page-index .home-news::after, .page-index .research-hub::after, .page-index .home-feed::after { width: 340px; height: 250px; }   .page-index .research-hub::after { width: 100%; height: 100%; background-size: 340px 250px; }
 }
+.group-head .group-all { margin: 0 0 0 auto; align-self: center; }
+.eyebrow a { color: inherit; text-decoration: none; }
