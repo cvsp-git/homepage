@@ -465,7 +465,7 @@ def ym(d):
 def sync_projects():
     rows, rm, get = db_rows(PROJECTS_DB, PROJECTS_DB, "projects")
     today = datetime.date.today().isoformat()
-    st = state.setdefault("projects", {})
+    pst = state.setdefault("projects", {})
     img_dir = os.path.join(ROOT, "images/projects"); os.makedirs(img_dir, exist_ok=True)
     keep = set()
     out = []
@@ -491,7 +491,7 @@ def sync_projects():
         if att:
             key = b["id"].replace("-", "")[:12]
             have = [f for f in os.listdir(img_dir) if f.startswith(key + ".")]
-            if have and st.get(key) == att: rec["image"] = have[0]
+            if have and pst.get(key) == att: rec["image"] = have[0]
             elif not args.dump:
                 from media import fetch
                 for f in have: os.remove(os.path.join(img_dir, f))
@@ -499,7 +499,7 @@ def sync_projects():
                     got = fetch(att, b["id"], b.get("space_id"), os.path.join(img_dir, key), first_frame=True)
                 except Exception as e:
                     log("  project image failed:", title, e); got = None
-                if got: rec["image"] = os.path.basename(got); st[key] = att
+                if got: rec["image"] = os.path.basename(got); pst[key] = att
             if rec.get("image"): keep.add(rec["image"])
         out.append(rec)
     out.sort(key=lambda r: r["start"], reverse=True)
