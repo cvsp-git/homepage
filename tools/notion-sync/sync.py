@@ -484,7 +484,10 @@ def sync_projects():
         note = N(plain(get(b, "postscript")))
         if note and not note.startswith("["): rec["note"] = note
         # the project's picture (Notion column "image"; "confidential" pictures are kept as Notion shows them)
-        att = file_attachment(get(b, "image"))
+        try:
+            att = file_attachment(get(b, "image"))
+        except Exception as e:
+            log("  project image skipped:", e); att = None
         if att:
             key = b["id"].replace("-", "")[:12]
             have = [f for f in os.listdir(img_dir) if f.startswith(key + ".")]
@@ -492,7 +495,10 @@ def sync_projects():
             elif not args.dump:
                 from media import fetch
                 for f in have: os.remove(os.path.join(img_dir, f))
-                got = fetch(att, b["id"], b.get("space_id"), os.path.join(img_dir, key), first_frame=True)
+                try:
+                    got = fetch(att, b["id"], b.get("space_id"), os.path.join(img_dir, key), first_frame=True)
+                except Exception as e:
+                    log("  project image failed:", title, e); got = None
                 if got: rec["image"] = os.path.basename(got); st[key] = att
             if rec.get("image"): keep.add(rec["image"])
         out.append(rec)
