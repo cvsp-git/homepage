@@ -38,7 +38,7 @@ description: "Ongoing and completed research projects of the CVSP Lab at Pusan N
         <thead><tr><th scope="col" class="pj-th-img"><span class="sr">Image</span></th><th scope="col">Period</th><th scope="col">Project</th><th scope="col">Funder</th></tr></thead>
         <tbody>
           {% for pj in done %}
-          <tr>
+          <tr{% if forloop.index > 10 %} class="pj-more" hidden{% endif %}>
             <td class="pj-thumb">{% if pj.image %}<img src="{{ '/images/projects/' | append: pj.image | relative_url }}" alt="" loading="lazy" decoding="async">{% endif %}</td>
             <td class="mono nowrap">{{ pj.start }} – {{ pj.end }}</td>
             <td>{{ pj.title }}{% if pj.note %} <span class="badge badge-award">{{ pj.note }}</span>{% endif %}</td>
@@ -48,5 +48,14 @@ description: "Ongoing and completed research projects of the CVSP Lab at Pusan N
         </tbody>
       </table>
     </div>
+    {% if done.size > 10 %}
+    <div class="feed-more-row"><button type="button" class="feed-more" data-pj-more>Show more ({{ done.size | minus: 10 }})</button></div>
+    <script>
+      document.querySelector("[data-pj-more]").addEventListener("click", function () {
+        document.querySelectorAll("tr.pj-more").forEach(function (r) { r.hidden = false; });
+        this.parentNode.remove();
+      });
+    </script>
+    {% endif %}
   </div>
 </section>
