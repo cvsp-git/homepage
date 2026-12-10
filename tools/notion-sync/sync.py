@@ -462,6 +462,20 @@ def ym(d):
     return d[:7].replace("-", ".") if d else ""
 
 
+def trim_white(path, pad=0.04):
+    """Cut the plain white margin around a picture, so logos and figures fill their box the same way."""
+    try:
+        from PIL import Image, ImageChops
+        im = Image.open(path).convert("RGB")
+        diff = ImageChops.difference(im, Image.new("RGB", im.size, (255, 255, 255))).convert("L").point(lambda v: 255 if v > 18 else 0)
+        bb = diff.getbbox()
+        if not bb or (bb[2] - bb[0]) * (bb[3] - bb[1]) > .92 * im.width * im.height: return
+        p = int(pad * max(bb[2] - bb[0], bb[3] - bb[1]))
+        im.crop((max(0, bb[0] - p), max(0, bb[1] - p), min(im.width, bb[2] + p), min(im.height, bb[3] + p))).save(path, quality=86)
+    except Exception as e:
+        log("  trim failed:", path, e)
+
+
 def sync_projects():
     rows, rm, get = db_rows(PROJECTS_DB, PROJECTS_DB, "projects")
     today = datetime.date.today().isoformat()
@@ -499,7 +513,7 @@ def sync_projects():
                     got = fetch(att, b["id"], b.get("space_id"), os.path.join(img_dir, key), first_frame=True)
                 except Exception as e:
                     log("  project image failed:", title, e); got = None
-                if got: rec["image"] = os.path.basename(got); pst[key] = att
+                if got: trim_white(got); rec["image"] = os.path.basename(got); pst[key] = att
             if rec.get("image"): keep.add(rec["image"])
         out.append(rec)
     out.sort(key=lambda r: r["start"], reverse=True)
