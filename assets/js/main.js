@@ -738,6 +738,7 @@ window.cvspReach = function (el, fn) {
 /* 홈 Conferences & Events / LAB Life: 카드 2줄만 보여 주고, 전체는 Gallery 페이지에서 봅니다. 카드는 화면에 들어올 때 살짝 떠오릅니다. */
 (function () {
   document.querySelectorAll("[data-feed] .bcard").forEach(function (c) { window.cvspAnimate(c); });
+  document.querySelectorAll(".project-grid .project, .pj-table tbody tr").forEach(function (c) { window.cvspAnimate(c); });   /* Projects pages */
 })();
 
 /* home hero photo carousel (Notion main page "oopy:slide"): the current photo in the middle,
