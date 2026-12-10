@@ -884,3 +884,7 @@ ol.values { list-style: none; padding: 0; margin: 0; counter-reset: v; }
 }
 .group-head .group-all { margin: 0 0 0 auto; align-self: center; }
 .eyebrow a { color: inherit; text-decoration: none; }
+/* Projects: bigger section titles and funder names */
+.page-projects .group-head h2 { font-size: 1.9rem; }
+.page-projects .group-head .count { font-size: .95rem; }
+.page-projects .pj-funder { font-size: .9rem; font-weight: 600; letter-spacing: .02em; }
