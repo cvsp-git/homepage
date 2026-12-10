@@ -19,7 +19,8 @@ description: "Ongoing and completed research projects of the CVSP Lab at Pusan N
     <header class="group-head"><h2>Ongoing</h2><span class="mono count">{{ ongoing.size }}</span></header>
     <ul class="project-grid">
       {% for pj in ongoing %}
-      <li class="project">
+      <li class="project{% if pj.image %} has-img{% endif %}">
+        {% if pj.image %}<div class="pj-img"><img src="{{ '/images/projects/' | append: pj.image | relative_url }}" alt="" loading="lazy" decoding="async"></div>{% endif %}
         <p class="pj-funder">{{ pj.funder }}</p>
         <h3>{{ pj.title }}</h3>
         <p class="pj-period mono"><span class="live-dot" aria-hidden="true"></span>{{ pj.start }} – {% if pj.end != "" %}{{ pj.end }}{% else %}Present{% endif %}</p>
@@ -34,10 +35,11 @@ description: "Ongoing and completed research projects of the CVSP Lab at Pusan N
     <header class="group-head"><h2>Completed</h2><span class="mono count">{{ done.size }}</span></header>
     <div class="table-scroll">
       <table class="pj-table">
-        <thead><tr><th scope="col">Period</th><th scope="col">Project</th><th scope="col">Funder</th></tr></thead>
+        <thead><tr><th scope="col" class="pj-th-img"><span class="sr">Image</span></th><th scope="col">Period</th><th scope="col">Project</th><th scope="col">Funder</th></tr></thead>
         <tbody>
           {% for pj in done %}
           <tr>
+            <td class="pj-thumb">{% if pj.image %}<img src="{{ '/images/projects/' | append: pj.image | relative_url }}" alt="" loading="lazy" decoding="async">{% endif %}</td>
             <td class="mono nowrap">{{ pj.start }} – {{ pj.end }}</td>
             <td>{{ pj.title }}{% if pj.note %} <span class="badge badge-award">{{ pj.note }}</span>{% endif %}</td>
             <td class="nowrap">{{ pj.funder }}</td>

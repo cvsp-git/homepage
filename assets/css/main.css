@@ -450,7 +450,13 @@ img.avatar { object-fit: cover; }  /* 틀은 4:5 고정. 새 사진은 미리 4:
 .pj-table { width: 100%; border-collapse: collapse; font-size: .92rem; min-width: 640px; }
 .pj-table th { text-align: left; font: 500 .72rem var(--f-mono); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); padding: 10px 12px; border-bottom: 2px solid var(--ink); }
 .pj-table td { padding: 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
-.pj-table td:first-child { font-size: .8rem; color: var(--muted); }
+.pj-table td.mono { font-size: .8rem; color: var(--muted); }
+/* project pictures (Notion column "image") */
+.pj-img { margin: -20px -20px 4px; aspect-ratio: 16 / 9; background: #fff; border-bottom: 1px solid var(--line); border-radius: var(--radius) var(--radius) 0 0; overflow: hidden; }
+.pj-img img { width: 100%; height: 100%; object-fit: contain; padding: 8px; }
+.pj-th-img { width: 132px; }
+.pj-thumb { width: 132px; padding: 8px 12px !important; }
+.pj-thumb img { display: block; width: 120px; aspect-ratio: 16 / 9; object-fit: contain; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 3px; }
 
 /* ---------- lab ---------- */
 .big-stats { display: flex; flex-wrap: wrap; gap: 16px; margin: 0 0 48px; }

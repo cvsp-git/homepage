@@ -465,6 +465,9 @@ def ym(d):
 def sync_projects():
     rows, rm, get = db_rows(PROJECTS_DB, PROJECTS_DB, "projects")
     today = datetime.date.today().isoformat()
+    st = state.setdefault("projects", {})
+    img_dir = os.path.join(ROOT, "images/projects"); os.makedirs(img_dir, exist_ok=True)
+    keep = set()
     out = []
     for b in rows:
         title = N(plain(get(b, "project_name"))).replace("\xa0", " ")
@@ -480,10 +483,24 @@ def sync_projects():
                "start": ym(start), "end": ym(end) if (end and status == "complete") or (end and end > today) else "", "status": status}
         note = N(plain(get(b, "postscript")))
         if note and not note.startswith("["): rec["note"] = note
+        # the project's picture (Notion column "image"; "confidential" pictures are kept as Notion shows them)
+        att = file_attachment(get(b, "image"))
+        if att:
+            key = b["id"].replace("-", "")[:12]
+            have = [f for f in os.listdir(img_dir) if f.startswith(key + ".")]
+            if have and st.get(key) == att: rec["image"] = have[0]
+            elif not args.dump:
+                from media import fetch
+                for f in have: os.remove(os.path.join(img_dir, f))
+                got = fetch(att, b["id"], b.get("space_id"), os.path.join(img_dir, key), first_frame=True)
+                if got: rec["image"] = os.path.basename(got); st[key] = att
+            if rec.get("image"): keep.add(rec["image"])
         out.append(rec)
     out.sort(key=lambda r: r["start"], reverse=True)
     if len(out) >= 3:
         write_json(os.path.join(ROOT, "_data/projects.json"), out)
+        for f in os.listdir(img_dir):
+            if f not in keep and not f.startswith(".") and not args.dump: os.remove(os.path.join(img_dir, f))
     log("projects: %d" % len(out))
 
 
